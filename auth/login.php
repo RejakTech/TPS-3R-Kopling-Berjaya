@@ -11,7 +11,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     $password = $_POST['password'] ?? '';
 
     if ($username === '' || $password === '') {
-
         $error = "Username dan password wajib diisi.";
 
     } else {
@@ -20,13 +19,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
          * Ambil data user menggunakan prepared statement
          */
         $stmt = mysqli_prepare(
-            $conn,
-            "SELECT id, nama_lengkap, username, password, role, status
-             FROM users
-             WHERE username = ?
-             AND status = 'aktif'
-             LIMIT 1"
-        );
+    $conn,
+    "SELECT id, nama_lengkap, username, password, role, status
+     FROM users
+     WHERE username = ?
+     AND status = 'aktif'
+     LIMIT 1"
+);
 
         if (!$stmt) {
             $error = "Terjadi kesalahan sistem. Silakan coba lagi.";
@@ -118,11 +117,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     <title>Login - Bank Sampah Digital</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/login-neon.css">
 </head>
 
 <body>
 
     <div class="login-container">
+
+    <span class="orbit-light" aria-hidden="true"></span>
 
     <div class="login-box">
 
