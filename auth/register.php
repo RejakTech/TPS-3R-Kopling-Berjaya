@@ -234,9 +234,10 @@ if (isset($_POST['register'])) {
     <title>Daftar Akun - Bank Sampah Digital</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/register-neon.css">
 </head>
 
-<body>
+<body class="register-page">
 
     <div class="login-container">
 

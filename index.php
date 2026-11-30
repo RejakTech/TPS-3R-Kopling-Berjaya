@@ -8,16 +8,7 @@ $sql_pengumuman = "
         judul,
         kategori,
         isi,
-        COALESCE(
-            NULLIF(gambar, ''),
-            (
-                SELECT nama_file
-                FROM pengumuman_gambar
-                WHERE pengumuman_id = pengumuman.id
-                ORDER BY urutan, id
-                LIMIT 1
-            )
-        ) AS gambar,
+        gambar,
         created_at
     FROM pengumuman
     WHERE status = 'terbit'
@@ -55,6 +46,20 @@ $query_sampah = mysqli_query($conn, "
 
 $data_sampah = mysqli_fetch_assoc($query_sampah);
 $total_sampah = $data_sampah['total'] ?? 0;
+
+
+// Mengambil kategori sampah yang aktif
+$query_kategori = mysqli_query($conn, "
+    SELECT nama_kategori, deskripsi, foto
+    FROM kategori_sampah
+    WHERE status = 'aktif'
+    ORDER BY nama_kategori ASC
+");
+
+if (!$query_kategori) {
+    die("Gagal mengambil kategori sampah: " . mysqli_error($conn));
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -464,6 +469,60 @@ $total_sampah = $data_sampah['total'] ?? 0;
         </div>
 
     </div>
+
+
+    <!-- KATEGORI SAMPAH -->
+    <div class="kategori-statistik">
+
+        <h3>Kategori Sampah</h3>
+
+        <div class="kategori-statistik-container">
+
+            <?php if (mysqli_num_rows($query_kategori) > 0): ?>
+
+                <?php while ($kategori = mysqli_fetch_assoc($query_kategori)): ?>
+
+                    <div class="kategori-statistik-card">
+
+                        <?php if (!empty($kategori['foto'])): ?>
+
+                            <img
+                                src="uploads/kategori/<?= escapeOutput(basename($kategori['foto'])) ?>"
+                                alt="<?= escapeOutput($kategori['nama_kategori']) ?>"
+                                loading="lazy"
+                            >
+
+                        <?php else: ?>
+
+                            <div class="kategori-foto-kosong">
+                                ♻️
+                            </div>
+
+                        <?php endif; ?>
+
+                        <h4>
+                            <?= escapeOutput($kategori['nama_kategori']) ?>
+                        </h4>
+
+                        <?php if (!empty($kategori['deskripsi'])): ?>
+                            <p>
+                                <?= escapeOutput($kategori['deskripsi']) ?>
+                            </p>
+                        <?php endif; ?>
+
+                    </div>
+
+                <?php endwhile; ?>
+
+            <?php else: ?>
+
+                <p>Belum ada kategori sampah yang tersedia.</p>
+
+            <?php endif; ?>
+
+        </div>
+    </div>
+
 
 </section>
 <!-- PENGUMUMAN -->
