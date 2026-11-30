@@ -133,10 +133,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     <img src="../assets/images/logo-tps3r.png" alt="Logo TPS 3R">
 </div>
 
-        <h2>Selamat Datang!</h2>
+        <h2>Selamat Datang</h2>
 
         <p class="login-description">
-            Silakan login untuk masuk ke Bank Sampah Digital.
+            Silakan login untuk masuk ke Bank Sampah Digital!
         </p>
 
         <?php if (!empty($error)) : ?>
