@@ -1,0 +1,115 @@
+
+/* =========================================
+   REGISTER - NEON DARK THEME
+   Tanpa lingkaran dan animasi
+   ========================================= */
+
+/* Background Register */
+body.register-page {
+    background: radial-gradient(
+        circle at center,
+        #0D465A 0%,
+        #082B40 35%,
+        #071923 75%,
+        #030D14 100%
+    ) !important;
+
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+/* Container Register */
+body.register-page .login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 30px 20px;
+    box-sizing: border-box;
+}
+
+/* Card Register */
+body.register-page .login-box {
+    background: rgba(4, 20, 30, 0.92) !important;
+    border: 1px solid rgba(19, 184, 201, 0.25) !important;
+    border-radius: 25px !important;
+
+    box-shadow:
+        0 0 20px rgba(0, 245, 212, 0.15),
+        0 0 45px rgba(19, 184, 201, 0.10) !important;
+}
+
+/* Judul */
+body.register-page .login-box h2 {
+    color: #E9FFFF !important;
+}
+
+/* Deskripsi */
+body.register-page .login-description {
+    color: #A9C5D1 !important;
+}
+
+/* Label */
+body.register-page .login-box label {
+    color: #D9F4F7 !important;
+}
+
+/* Input */
+body.register-page .login-box input {
+    background: rgba(3, 17, 26, 0.95) !important;
+    color: #E9FFFF !important;
+    border: 1px solid rgba(19, 184, 201, 0.35) !important;
+    border-radius: 12px !important;
+}
+
+/* Fokus Input */
+body.register-page .login-box input:focus {
+    outline: none !important;
+    border-color: #00F5D4 !important;
+    box-shadow: 0 0 8px rgba(0, 245, 212, 0.35) !important;
+}
+
+/* Placeholder */
+body.register-page .login-box input::placeholder {
+    color: #7999A8 !important;
+}
+
+/* Tombol Daftar */
+body.register-page .btn-login-submit {
+    background: linear-gradient(
+        135deg,
+        #0D465A,
+        #13B8C9
+    ) !important;
+
+    color: #FFFFFF !important;
+    border: 1px solid rgba(0, 245, 212, 0.35) !important;
+}
+
+/* Hover Tombol */
+body.register-page .btn-login-submit:hover {
+    box-shadow: 0 0 15px rgba(0, 245, 212, 0.35) !important;
+}
+
+/* Link Login */
+body.register-page .register-link {
+    color: #A9C5D1 !important;
+}
+
+body.register-page .register-link a {
+    color: #00F5D4 !important;
+}
+
+/* Pesan Error */
+body.register-page .login-error {
+    background: rgba(255, 50, 80, 0.12);
+    color: #FF9AA9;
+    border: 1px solid rgba(255, 80, 100, 0.35);
+}
+
+/* Pesan Berhasil */
+body.register-page .register-success {
+    color: #00F5D4;
+}

@@ -129,6 +129,7 @@ $belum_dibaca = (int) ($stat_notifikasi['belum_dibaca'] ?? 0);
 <html lang="id">
 
 <head>
+    <link rel="icon" type="image/png" href="../assets/images/logo-kopling-berjaya.png">
 
     <meta charset="UTF-8">
 

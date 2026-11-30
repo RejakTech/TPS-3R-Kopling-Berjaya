@@ -1,0 +1,279 @@
+/* =========================================
+   LOGIN NEON - BANK SAMPAH DIGITAL
+   ========================================= */
+
+/* Background halaman login */
+body:has(.login-container) {
+    background:
+        radial-gradient(circle at center, #0D465A 0%, #082B40 35%, #071923 75%, #030D14 100%) !important;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+}
+
+/* Area pembungkus login */
+body:has(.login-container) .login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 30px 20px;
+    box-sizing: border-box;
+}
+
+/* Lingkaran neon utama */
+body:has(.login-container) .login-container::before {
+    content: "";
+    position: absolute;
+    width: 780px;
+    height: 780px;
+    max-width: 95vw;
+    max-height: 95vw;
+    border-radius: 50%;
+    background:
+        linear-gradient(#071923, #071923) padding-box,
+        conic-gradient(
+            from 0deg,
+            #00F5D4,
+            #13B8C9,
+            #418CFF,
+            #13B8C9,
+            #E940FF,
+            #00F5D4
+        ) border-box;
+    border: 4px solid transparent;
+    box-shadow:
+        0 0 15px rgba(0, 245, 212, 0.45),
+        0 0 40px rgba(0, 245, 212, 0.25),
+        0 0 100px rgba(19, 184, 201, 0.15);
+    z-index: -1;
+    animation: neon-circle-glow 4s ease-in-out infinite alternate;
+}
+
+/* Cahaya neon tambahan */
+body:has(.login-container) .login-container::after {
+    content: "";
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    max-width: 85vw;
+    max-height: 85vw;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(0, 245, 212, 0.09) 0%,
+        rgba(19, 184, 201, 0.05) 40%,
+        transparent 70%
+    );
+    filter: blur(30px);
+    z-index: -2;
+}
+
+/* Animasi cahaya lingkaran */
+@keyframes neon-circle-glow {
+    0% {
+        box-shadow:
+            0 0 15px rgba(0, 245, 212, 0.4),
+            0 0 35px rgba(0, 245, 212, 0.2),
+            0 0 70px rgba(19, 184, 201, 0.1);
+    }
+
+    100% {
+        box-shadow:
+            0 0 25px rgba(0, 245, 212, 0.7),
+            0 0 60px rgba(19, 184, 201, 0.4),
+            0 0 120px rgba(65, 140, 255, 0.2);
+    }
+}
+
+
+/* =========================================
+   PANEL LOGIN - NEON GLASS
+   ========================================= */
+
+body:has(.login-container) .login-box {
+    background: rgba(4, 20, 30, 0.88) !important;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    border: none !important;
+    border-radius: 25px !important;
+
+    box-shadow:
+        0 0 20px rgba(0, 245, 212, 0.15),
+        0 0 45px rgba(19, 184, 201, 0.10),
+        inset 0 0 20px rgba(0, 245, 212, 0.03) !important;
+
+    position: relative;
+    z-index: 2;
+
+    transition: box-shadow 0.4s ease;
+}
+
+/* Glow panel ketika mouse diarahkan */
+body:has(.login-container) .login-box:hover {
+    box-shadow:
+        0 0 20px rgba(0, 245, 212, 0.35),
+        0 0 45px rgba(19, 184, 201, 0.2),
+        inset 0 0 25px rgba(0, 245, 212, 0.06) !important;
+}
+
+/* Judul login */
+body:has(.login-container) .login-box h2 {
+    color: #E9FFFF !important;
+}
+
+/* Deskripsi login */
+body:has(.login-container) .login-description {
+    color: #A9C5D1 !important;
+}
+
+/* Label input */
+body:has(.login-container) .login-box label {
+    color: #D9F4F7 !important;
+}
+
+/* Input username dan password */
+body:has(.login-container) .login-box input {
+    background: rgba(3, 17, 26, 0.95) !important;
+    color: #E9FFFF !important;
+
+    border: 1px solid rgba(19, 184, 201, 0.35) !important;
+    border-radius: 12px !important;
+}
+
+/* Neon ketika input diklik */
+body:has(.login-container) .login-box input:focus {
+    outline: none !important;
+    border-color: #00F5D4 !important;
+
+    box-shadow:
+        0 0 8px rgba(0, 245, 212, 0.45),
+        0 0 18px rgba(0, 245, 212, 0.15) !important;
+}
+
+/* Placeholder */
+body:has(.login-container) .login-box input::placeholder {
+    color: #7999A8 !important;
+}
+
+/* Ikon mata password */
+body:has(.login-container) .toggle-password {
+    color: #00D6C9 !important;
+}
+
+/* Link daftar */
+body:has(.login-container) .register-link {
+    color: #A9C5D1 !important;
+}
+
+body:has(.login-container) .register-link a {
+    color: #00F5D4 !important;
+}
+
+/* Tombol login dan kembali */
+body:has(.login-container) .btn-login-submit {
+    background: linear-gradient(
+        135deg,
+        #0D465A,
+        #13B8C9
+    ) !important;
+
+    color: #FFFFFF !important;
+    border: 1px solid rgba(0, 245, 212, 0.35) !important;
+
+    box-shadow:
+        0 0 10px rgba(19, 184, 201, 0.15);
+
+    transition: 0.3s ease;
+}
+
+/* Efek hover tombol */
+body:has(.login-container) .btn-login-submit:hover {
+    box-shadow:
+        0 0 12px rgba(0, 245, 212, 0.45),
+        0 0 25px rgba(19, 184, 201, 0.25) !important;
+
+    transform: translateY(-2px);
+}
+
+/* Pesan error */
+body:has(.login-container) .login-error {
+    background: rgba(255, 50, 80, 0.12);
+    color: #FF9AA9;
+    border: 1px solid rgba(255, 80, 100, 0.35);
+}
+
+
+/* =========================================
+   ORBITING LIGHT
+   ========================================= */
+
+body:has(.login-container) .orbit-light {
+    position: absolute;
+
+    width: 780px;
+    height: 780px;
+    max-width: 95vw;
+    max-height: 95vw;
+
+    border-radius: 50%;
+
+    z-index: 1;
+    pointer-events: none;
+
+    animation: orbit-rotate 6s linear infinite;
+}
+
+/* Titik cahaya yang berputar */
+body:has(.login-container) .orbit-light::before {
+    content: "";
+
+    position: absolute;
+    top: -7px;
+    left: 50%;
+
+    width: 14px;
+    height: 14px;
+
+    border-radius: 50%;
+    transform: translateX(-50%);
+
+    background: #FFFFFF;
+
+    box-shadow:
+        0 0 6px #FFFFFF,
+        0 0 12px #00F5D4,
+        0 0 25px #00F5D4,
+        0 0 45px #13B8C9,
+        0 0 70px #418CFF;
+
+    animation: orbit-pulse 1.5s ease-in-out infinite alternate;
+}
+
+/* Pergerakan mengelilingi lingkaran */
+@keyframes orbit-rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Cahaya titik berdenyut */
+@keyframes orbit-pulse {
+    0% {
+        transform: translateX(-50%) scale(0.8);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: translateX(-50%) scale(1.3);
+        opacity: 1;
+    }
+}

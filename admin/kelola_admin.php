@@ -434,6 +434,7 @@ mysqli_stmt_close($stmt);
 <html lang="id">
 
 <head>
+    <link rel="icon" type="image/png" href="../assets/images/logo-kopling-berjaya.png">
     <meta charset="UTF-8">
 
     <meta name="viewport"

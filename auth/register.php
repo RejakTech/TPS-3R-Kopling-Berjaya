@@ -228,15 +228,17 @@ if (isset($_POST['register'])) {
 <html lang="id">
 
 <head>
+    <link rel="icon" type="image/png" href="../assets/images/logo-kopling-berjaya.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Daftar Akun - Bank Sampah Digital</title>
 
     <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/register-neon.css">
 </head>
 
-<body>
+<body class="register-page">
 
     <div class="login-container">
 

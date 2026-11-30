@@ -10740,3 +10740,89 @@ body {
     -webkit-text-fill-color: transparent !important;
     color: transparent !important;
 }
+
+
+
+/* =====================================
+   KATEGORI SAMPAH - STATISTIK
+===================================== */
+
+.kategori-statistik {
+    margin-top: 45px;
+}
+
+.kategori-statistik > h3 {
+    text-align: center;
+    font-size: 24px;
+    color: #0D465A;
+    margin-bottom: 25px;
+}
+
+.kategori-statistik-container {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.kategori-statistik-card {
+    background: #ffffff;
+    border-radius: 15px;
+    overflow: hidden;
+    text-align: center;
+    border: 1px solid #e1eeee;
+    box-shadow: 0 5px 18px rgba(0, 40, 55, 0.07);
+    transition: 0.3s ease;
+}
+
+.kategori-statistik-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 40, 55, 0.13);
+}
+
+.kategori-statistik-card img,
+.kategori-foto-kosong {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+}
+
+.kategori-foto-kosong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 55px;
+    background: #eaf5f3;
+}
+
+.kategori-statistik-card h4 {
+    color: #0D465A;
+    font-size: 17px;
+    margin: 15px 10px 8px;
+}
+
+.kategori-statistik-card p {
+    color: #71838b;
+    font-size: 13px;
+    padding: 0 12px 15px;
+    margin: 0;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .kategori-statistik-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* HP */
+@media (max-width: 480px) {
+    .kategori-statistik-container {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .kategori-statistik-card img,
+    .kategori-foto-kosong {
+        height: 120px;
+    }
+}
