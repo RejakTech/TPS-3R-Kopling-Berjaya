@@ -144,6 +144,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="id">
 
 <head>
+    <link rel="icon" type="image/png" href="../assets/images/logo-kopling-berjaya.png">
 
     <meta charset="UTF-8">
 
