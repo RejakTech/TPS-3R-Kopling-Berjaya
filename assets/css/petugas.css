@@ -1,0 +1,2270 @@
+        /* ========================================
+           DASAR HALAMAN
+        ======================================== */
+
+        body {
+            margin: 0;
+            background: #F4F9FA;
+            overflow-x: hidden;
+        }
+
+        .admin-main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+            background: #F4F9FA;
+            box-sizing: border-box;
+        }
+
+        .admin-content {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 38px 40px;
+            box-sizing: border-box;
+        }
+
+/* =========================================================
+   SIDEBAR PETUGAS - SAMA PERSIS DENGAN ADMIN
+========================================================= */
+
+.admin-sidebar {
+    position: fixed !important;
+
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+
+    width: 250px !important;
+    min-width: 250px !important;
+    max-width: 250px !important;
+
+    height: 100vh !important;
+
+    background: linear-gradient(
+        180deg,
+        #071F33 0%,
+        #0B2D46 100%
+    ) !important;
+
+    border-right: none !important;
+
+    z-index: 1000 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    overflow-y: scroll !important;
+    overflow-x: hidden !important;
+
+    box-sizing: border-box !important;
+}
+
+/* SCROLLBAR */
+.admin-sidebar {
+    scrollbar-color: #9fb0ba #ffffff;
+}
+
+/* BRAND */
+.sidebar-brand {
+    padding: 24px 22px 20px !important;
+    border-bottom: 1px solid rgba(255,255,255,.08) !important;
+    flex-shrink: 0;
+}
+
+.sidebar-brand-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar-logo {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+
+    border-radius: 50% !important;
+    background: #ffffff !important;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.sidebar-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 2px;
+}
+
+.sidebar-brand h2 {
+    margin: 0 !important;
+
+    color: #ffffff !important;
+
+    font-size: 15px !important;
+
+    font-weight: 700;
+
+    line-height: 1.15;
+}
+
+.sidebar-brand p {
+    margin: 5px 0 0 !important;
+
+    color: #8FB3C2 !important;
+
+    font-size: 10px !important;
+
+    line-height: 1.25;
+}
+
+
+/* NAVIGASI */
+.sidebar-nav {
+    padding: 14px 12px 24px !important;
+    box-sizing: border-box;
+    flex: 1;
+}
+
+.sidebar-section-title {
+    padding: 0 12px !important;
+    margin: 12px 0 8px !important;
+
+    color: #6F98A9 !important;
+    font-size: 10px !important;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.sidebar-link {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    padding: 11px 12px !important;
+    margin: 3px 0 !important;
+
+    border-radius: 10px;
+
+    color: #B8CDD7 !important;
+    text-decoration: none;
+
+    font-size: 13px !important;
+    font-weight: 600;
+
+    box-sizing: border-box;
+    transition: .18s ease;
+}
+
+.sidebar-link:hover {
+    background: rgba(24,195,216,.10) !important;
+    color: #ffffff !important;
+}
+
+.sidebar-link.active {
+    background: rgba(24,195,216,.14) !important;
+    color: #18C3D8 !important;
+    box-shadow: inset 3px 0 0 #18C3D8;
+}
+
+.sidebar-icon {
+    width: 22px;
+    text-align: center;
+    font-size: 16px;
+    flex: 0 0 22px;
+}
+
+/* =========================================
+   UKURAN SIDEBAR DAN KONTEN LAPTOP
+   ========================================= */
+
+@media (min-width: 801px) {
+
+    .admin-sidebar {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        bottom: 0 !important;
+
+        width: 250px !important;
+        height: 100vh !important;
+
+        transform: none !important;
+    }
+
+    .admin-main {
+        margin-left: 250px !important;
+        width: calc(100% - 250px) !important;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+
+}
+
+
+
+        /* ========================================
+           HAMBURGER
+        ======================================== */
+
+        .mobile-menu-button {
+            display: none;
+            width: 43px;
+            height: 43px;
+            flex: 0 0 43px;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(110deg, #0B354D, #17B8C8);
+            color: #FFFFFF;
+            font-size: 23px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(11,53,77,.17);
+        }
+
+
+        /* ========================================
+           HEADER DASHBOARD
+        ======================================== */
+
+        .petugas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .petugas-heading-left {
+            min-width: 0;
+        }
+
+        .petugas-title-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .petugas-header h1 {
+            margin: 0 0 8px;
+            color: #0B4650;
+            font-size: 29px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .petugas-header p {
+            margin: 0;
+            color: #718995;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .petugas-header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .petugas-welcome {
+            color: #526C78;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+
+        /* ========================================
+           NOTIFIKASI
+        ======================================== */
+
+        .petugas-notification-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: #E5F3F5;
+            color: #0B6472;
+            text-decoration: none;
+            transition: .25s ease;
+        }
+
+        .petugas-notification-link:hover {
+            background: #D2ECEF;
+            transform: translateY(-3px);
+        }
+
+        .petugas-notification-icon {
+            font-size: 21px;
+        }
+
+        .petugas-notification-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 4px;
+            border-radius: 20px;
+            background: #E53935;
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            box-sizing: content-box;
+        }
+
+
+        /* ========================================
+           STATISTIK
+        ======================================== */
+
+        .petugas-statistics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 22px;
+        }
+
+        .petugas-stat-card {
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            background: #FFFFFF;
+            border: 1px solid #E2EDF0;
+            border-radius: 15px;
+            padding: 21px 20px 20px 24px;
+            box-shadow: 0 4px 14px rgba(11,53,77,.045);
+            transition: .25s ease;
+        }
+
+        .petugas-stat-card::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, #159BAE, #17B8C8);
+        }
+
+        .petugas-stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 9px 22px rgba(11,53,77,.09);
+        }
+
+        .petugas-stat-label {
+            display: block;
+            margin-bottom: 13px;
+            color: #718995;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .petugas-stat-number {
+            display: block;
+            color: #0B354D;
+            font-size: 29px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .petugas-stat-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 37px;
+            height: 37px;
+            margin-top: 15px;
+            border-radius: 10px;
+            background: #EAF4F6;
+            font-size: 18px;
+        }
+
+        .petugas-stat-card:nth-child(2)::before {
+            background: linear-gradient(180deg, #E49A0F, #F5BD48);
+        }
+
+        .petugas-stat-card:nth-child(2) .petugas-stat-icon {
+            background: #FFF4DF;
+        }
+
+        .petugas-stat-card:nth-child(3)::before {
+            background: linear-gradient(180deg, #0D9488, #34BFA8);
+        }
+
+        .petugas-stat-card:nth-child(3) .petugas-stat-icon {
+            background: #E2F5F1;
+        }
+
+        .petugas-stat-card:nth-child(4)::before {
+            background: linear-gradient(180deg, #E05252, #F58B8B);
+        }
+
+        .petugas-stat-card:nth-child(4) .petugas-stat-icon {
+            background: #FDECEC;
+        }
+
+
+        /* ========================================
+           TOTAL BERAT
+        ======================================== */
+
+        .petugas-berat-card {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            overflow: hidden;
+            margin-bottom: 28px;
+            padding: 26px 30px;
+            border-radius: 16px;
+            background: linear-gradient(115deg, #0B354D, #117F91, #17B8C8);
+            color: #FFFFFF;
+            box-shadow: 0 7px 20px rgba(11,53,77,.13);
+        }
+
+        .petugas-berat-card span {
+            display: block;
+            color: rgba(255,255,255,.82);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .petugas-berat-card h2 {
+            margin: 10px 0 7px;
+            color: #FFFFFF;
+            font-size: 34px;
+            font-weight: 800;
+        }
+
+        .petugas-berat-card p {
+            margin: 0;
+            color: rgba(255,255,255,.78);
+            font-size: 12px;
+        }
+
+        .petugas-berat-icon {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 75px;
+            height: 75px;
+            flex-shrink: 0;
+            border-radius: 20px;
+            background: rgba(255,255,255,.15);
+            color: #FFFFFF !important;
+            font-size: 43px !important;
+        }
+
+
+        /* ========================================
+           BAGIAN SETORAN TERBARU
+        ======================================== */
+
+        .petugas-setoran-section {
+            background: #FFFFFF;
+            border: 1px solid #E2EDF0;
+            border-radius: 15px;
+            padding: 23px;
+            box-shadow: 0 4px 15px rgba(11,53,77,.035);
+        }
+
+        .petugas-section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .petugas-section-heading h2 {
+            margin: 0 0 7px;
+            color: #0B4650;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .petugas-section-heading p {
+            margin: 0;
+            color: #81939B;
+            font-size: 12px;
+        }
+
+        .btn-lihat-setoran {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 15px;
+            border-radius: 9px;
+            background: linear-gradient(110deg, #0B354D, #159BAE);
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: .25s ease;
+        }
+
+        .btn-lihat-setoran:hover {
+            background: linear-gradient(110deg, #082B40, #117F91);
+            color: #FFFFFF;
+            transform: translateY(-2px);
+        }
+
+
+        /* ========================================
+           TABEL
+        ======================================== */
+
+        .petugas-table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #E2EDF0;
+            border-radius: 11px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .petugas-table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .petugas-table th {
+            padding: 15px 16px;
+            background: #EAF3F6;
+            color: #315A69;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid #DCE8EC;
+        }
+
+        .petugas-table td {
+            padding: 15px 16px;
+            color: #526671;
+            border-bottom: 1px solid #EDF2F3;
+            vertical-align: middle;
+        }
+
+        .petugas-table tbody tr:hover {
+            background: #F2F9FA;
+        }
+
+        .petugas-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .petugas-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .petugas-status.menunggu {
+            background: #FFF4DF;
+            color: #B7791F;
+        }
+
+        .petugas-status.diterima {
+            background: #E2F5F1;
+            color: #087C72;
+        }
+
+        .petugas-status.ditolak {
+            background: #FCEBEC;
+            color: #B42318;
+        }
+
+        .petugas-empty {
+            padding: 35px 20px !important;
+            text-align: center;
+            color: #81939B !important;
+        }
+
+
+        /* ========================================
+           RESPONSIVE TABLET
+        ======================================== */
+
+        @media (max-width: 1100px) {
+
+            .admin-content {
+                padding: 30px;
+            }
+
+            .petugas-statistics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+
+        /* ========================================
+           RESPONSIVE HP DAN SIDEBAR
+        ======================================== */
+
+        @media (max-width: 800px) {
+
+            body {
+                overflow-x: hidden;
+            }
+
+            .admin-sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 250px !important;
+                height: 100vh !important;
+                z-index: 1001 !important;
+                transform: translateX(-100%) !important;
+                transition: transform .3s ease !important;
+                overflow-y: auto !important;
+            }
+
+            .admin-sidebar.open {
+                transform: translateX(0) !important;
+            }
+
+            .sidebar-overlay.show {
+                display: block !important;
+                position: fixed;
+                inset: 0;
+                background: rgba(4,25,39,.55);
+                z-index: 1000;
+            }
+
+            .admin-main {
+                margin-left: 0 !important;
+                width: 100% !important;
+                min-height: 100vh;
+            }
+
+            .admin-content {
+                width: 100%;
+                padding: 22px 20px 30px !important;
+            }
+
+            .mobile-menu-button {
+                display: inline-flex !important;
+            }
+
+            .petugas-header {
+                align-items: flex-start;
+            }
+
+            .petugas-header h1 {
+                font-size: 25px;
+            }
+
+            .petugas-header p {
+                font-size: 12px;
+            }
+
+            .petugas-welcome {
+                display: none;
+            }
+
+            .petugas-statistics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .petugas-stat-card {
+                padding: 17px 14px 16px 19px;
+            }
+
+            .petugas-stat-number {
+                font-size: 25px;
+            }
+
+            .petugas-berat-card {
+                padding: 22px;
+            }
+
+            .petugas-berat-card h2 {
+                font-size: 29px;
+            }
+
+        }
+
+
+        /* ========================================
+           RESPONSIVE HP KECIL
+        ======================================== */
+
+        @media (max-width: 480px) {
+
+            .admin-content {
+                padding: 18px 14px 25px !important;
+            }
+
+            .petugas-header {
+                gap: 10px;
+                margin-bottom: 22px;
+            }
+
+            .petugas-header h1 {
+                font-size: 22px;
+            }
+
+            .petugas-header p {
+                font-size: 11px;
+            }
+
+            .mobile-menu-button {
+                width: 40px;
+                height: 40px;
+                flex-basis: 40px;
+                font-size: 21px;
+            }
+
+            .petugas-notification-link {
+                width: 40px;
+                height: 40px;
+            }
+
+            .petugas-statistics {
+                gap: 10px;
+            }
+
+            .petugas-stat-card {
+                padding: 15px 11px 15px 15px;
+                border-radius: 12px;
+            }
+
+            .petugas-stat-label {
+                font-size: 10px;
+                margin-bottom: 10px;
+            }
+
+            .petugas-stat-number {
+                font-size: 22px;
+            }
+
+            .petugas-stat-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 15px;
+                margin-top: 12px;
+            }
+
+            .petugas-berat-card {
+                padding: 19px;
+                border-radius: 13px;
+            }
+
+            .petugas-berat-card h2 {
+                font-size: 25px;
+            }
+
+            .petugas-berat-card p {
+                font-size: 10px;
+                line-height: 1.5;
+            }
+
+            .petugas-berat-icon {
+                width: 52px;
+                height: 52px;
+                border-radius: 14px;
+                font-size: 29px !important;
+            }
+
+            .petugas-setoran-section {
+                padding: 15px;
+            }
+
+            .petugas-section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .petugas-section-heading h2 {
+                font-size: 17px;
+            }
+
+            .btn-lihat-setoran {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+        }
+        @media (max-width: 800px) {
+
+    .petugas-header {
+        align-items: center;
+    }
+
+    .petugas-header-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .mobile-menu-button {
+        display: inline-flex !important;
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        font-size: 21px;
+        border-radius: 11px;
+    }
+
+    .petugas-notification-link {
+        width: 40px;
+        height: 40px;
+    }
+
+    .petugas-welcome {
+        display: none;
+    }
+
+}
+
+/* ========================================
+   HALAMAN DATA SETORAN
+======================================== */
+
+/* ALERT */
+.st-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.55;
+    border: 1px solid transparent;
+}
+
+.st-alert.sukses {
+    background: #E2F5F1;
+    border-color: #BFE6DE;
+    color: #087C72;
+}
+
+.st-alert.gagal {
+    background: #FCEBEC;
+    border-color: #F5C9CC;
+    color: #B42318;
+}
+
+/* FILTER */
+.st-filter-form {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.st-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.st-filter-group label {
+    color: #315A69;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.st-filter-group input,
+.st-filter-group select {
+    width: 100%;
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid #D5E4E8;
+    border-radius: 10px;
+    background: #F8FCFD;
+    color: #0B354D;
+    font-size: 13px;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: .2s ease;
+}
+
+.st-filter-group input:focus,
+.st-filter-group select:focus {
+    border-color: #17B8C8;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(23,184,200,.14);
+}
+
+.st-filter-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.st-btn-filter,
+.st-btn-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: .25s ease;
+}
+
+.st-btn-filter {
+    border: none;
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    color: #FFFFFF;
+}
+
+.st-btn-filter:hover {
+    background: linear-gradient(110deg, #082B40, #117F91);
+    transform: translateY(-2px);
+}
+
+.st-btn-reset {
+    border: 1px solid #D5E4E8;
+    background: #FFFFFF;
+    color: #526C78;
+}
+
+.st-btn-reset:hover {
+    background: #EAF3F6;
+    color: #0B354D;
+}
+
+/* HASIL */
+.st-result {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    background: #EAF4F6;
+    color: #315A69;
+    font-size: 12px;
+}
+
+.st-result strong {
+    margin: 0 4px;
+    color: #0B354D;
+}
+
+/* TOMBOL DETAIL */
+.st-btn-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 15px;
+    border-radius: 8px;
+    background: #E5F3F5;
+    color: #0B6472;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: .22s ease;
+}
+
+.st-btn-detail:hover {
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    color: #FFFFFF;
+}
+
+/* PAGINATION */
+.st-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.st-pagination-info {
+    color: #718995;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.st-pagination-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.st-page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #D5E4E8;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: #315A69;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: .2s ease;
+}
+
+.st-page-link:hover {
+    background: #EAF4F6;
+    border-color: #17B8C8;
+}
+
+.st-page-link.active {
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    border-color: transparent;
+    color: #FFFFFF;
+}
+
+/* RESPONSIVE KHUSUS SETORAN */
+@media (max-width: 1100px) {
+    .st-filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .st-filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 800px) {
+    .st-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .st-filter-actions .st-btn-filter {
+        flex: 1;
+    }
+
+    .st-pagination {
+        justify-content: center;
+    }
+}
+
+/* ========================================
+   HALAMAN NOTIFIKASI PETUGAS
+======================================== */
+
+.nt-alert {
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: #FCEBEC;
+    border: 1px solid #F5C9CC;
+    color: #B42318;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* TOMBOL BACA SEMUA */
+
+.nt-btn-baca-semua {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.nt-btn-baca-semua:hover {
+    background: linear-gradient(110deg, #082B40, #117F91);
+    transform: translateY(-2px);
+}
+
+/* DAFTAR NOTIFIKASI */
+
+.nt-list {
+    border: 1px solid #E2EDF0;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.nt-item {
+    display: flex;
+    gap: 15px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #EDF2F3;
+    background: #FFFFFF;
+    transition: background .2s ease;
+}
+
+.nt-item:last-child {
+    border-bottom: none;
+}
+
+.nt-item:hover {
+    background: #F2F9FA;
+}
+
+.nt-item.belum-dibaca {
+    background: #EEF8FA;
+    box-shadow: inset 4px 0 0 #17B8C8;
+}
+
+/* IKON NOTIFIKASI */
+
+.nt-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #EAF4F6;
+    color: #0B6472;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.nt-icon.sukses {
+    background: #E2F5F1;
+    color: #087C72;
+}
+
+.nt-icon.peringatan {
+    background: #FFF4DF;
+    color: #B7791F;
+}
+
+.nt-icon.informasi {
+    background: #E5F0FB;
+    color: #1F5FA8;
+}
+
+/* DETAIL NOTIFIKASI */
+
+.nt-detail {
+    flex: 1;
+    min-width: 0;
+}
+
+.nt-title {
+    margin-bottom: 6px;
+    color: #0B354D;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.nt-pesan {
+    color: #526671;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.nt-waktu {
+    margin-top: 8px;
+    color: #81939B;
+    font-size: 11px;
+}
+
+/* AKSI NOTIFIKASI */
+
+.nt-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.nt-actions form {
+    margin: 0;
+}
+
+.nt-link {
+    color: #0B6472;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.nt-link:hover {
+    text-decoration: underline;
+}
+
+.nt-baca {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #718995;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.nt-baca:hover {
+    color: #0B354D;
+    text-decoration: underline;
+}
+
+.nt-dot {
+    width: 9px;
+    height: 9px;
+    min-width: 9px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #17B8C8;
+}
+
+/* NOTIFIKASI KOSONG */
+
+.nt-empty {
+    padding: 55px 20px;
+    text-align: center;
+    color: #81939B;
+}
+
+.nt-empty .nt-empty-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.nt-empty strong {
+    display: block;
+    color: #315A69;
+    font-size: 15px;
+}
+
+.nt-empty p {
+    margin: 7px 0 0;
+    font-size: 12px;
+}
+
+/* RESPONSIVE NOTIFIKASI */
+
+@media (max-width: 480px) {
+
+    .petugas-setoran-section {
+        padding: 15px;
+    }
+
+    .petugas-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .petugas-section-heading h2 {
+        font-size: 17px;
+    }
+
+    .nt-btn-baca-semua {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .nt-item {
+        padding: 15px 12px;
+        gap: 11px;
+    }
+
+    .nt-icon {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        font-size: 16px;
+    }
+}
+
+/* ========================================
+   HALAMAN PROFIL PETUGAS
+======================================== */
+
+/* KARTU PROFIL */
+
+.pf-card {
+    background: #FFFFFF;
+    border: 1px solid #E2EDF0;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(11,53,77,.035);
+}
+
+.pf-top {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 28px 30px;
+    background: linear-gradient(115deg, #0B354D, #117F91, #17B8C8);
+    color: #FFFFFF;
+}
+
+.pf-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.18);
+    border: 2px solid rgba(255,255,255,.45);
+    color: #FFFFFF;
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.pf-top-info {
+    min-width: 0;
+}
+
+.pf-top-info h3 {
+    margin: 0 0 6px;
+    color: #FFFFFF;
+    font-size: 21px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.pf-top-info p {
+    margin: 0;
+    color: rgba(255,255,255,.82);
+    font-size: 13px;
+}
+
+.pf-content {
+    padding: 28px 30px 30px;
+}
+
+.pf-section-title {
+    margin: 0 0 16px;
+    color: #0B354D;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* INFORMASI AKUN */
+
+.pf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.pf-item {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid #E2EDF0;
+    border-radius: 11px;
+    background: #F8FCFD;
+}
+
+.pf-item.full {
+    grid-column: 1 / -1;
+}
+
+.pf-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #81939B;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pf-value {
+    color: #0B354D;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+/* STATUS AKUN */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-aktif {
+    background: #E2F5F1;
+    color: #087C72;
+}
+
+.status-nonaktif {
+    background: #FCEBEC;
+    color: #B42318;
+}
+
+/* TOMBOL PROFIL */
+
+.pf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid #EDF2F3;
+}
+
+.pf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-sizing: border-box;
+    transition: .25s ease;
+}
+
+.pf-btn:hover {
+    transform: translateY(-2px);
+}
+
+.pf-btn-kembali {
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    color: #FFFFFF;
+}
+
+.pf-btn-kembali:hover {
+    background: linear-gradient(110deg, #082B40, #117F91);
+    color: #FFFFFF;
+}
+
+.pf-btn-edit {
+    background: #E5F3F5;
+    border: 1px solid #C9E4E8;
+    color: #0B6472;
+}
+
+.pf-btn-edit:hover {
+    background: #D2ECEF;
+    color: #0B354D;
+}
+
+.pf-btn-password {
+    background: linear-gradient(110deg, #0D9488, #34BFA8);
+    color: #FFFFFF;
+}
+
+.pf-btn-password:hover {
+    background: linear-gradient(110deg, #0B7D73, #2BAA94);
+    color: #FFFFFF;
+}
+
+/* RESPONSIVE PROFIL */
+
+@media (max-width: 650px) {
+
+    .pf-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pf-item.full {
+        grid-column: auto;
+    }
+
+    .pf-actions {
+        flex-direction: column;
+    }
+
+    .pf-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .pf-top {
+        padding: 22px 18px;
+        gap: 14px;
+    }
+
+    .pf-avatar {
+        width: 56px;
+        height: 56px;
+        min-width: 56px;
+        font-size: 23px;
+    }
+
+    .pf-top-info h3 {
+        font-size: 18px;
+    }
+
+    .pf-content {
+        padding: 22px 16px 24px;
+    }
+}
+
+/* ========================================
+   EDIT PROFIL PETUGAS
+======================================== */
+
+/* Tombol kembali */
+.ep-back {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 11px 18px;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: .25s ease;
+}
+
+.ep-back:hover {
+    background: linear-gradient(110deg, #082B40, #117F91);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Alert */
+.ep-alert {
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.ep-alert.sukses {
+    background: #E2F5F1;
+    border-color: #BFE6DE;
+    color: #087C72;
+}
+
+.ep-alert.gagal {
+    background: #FCEBEC;
+    border-color: #F5C9CC;
+    color: #B42318;
+}
+
+.ep-alert ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+/* Form edit profil */
+.ep-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.ep-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.ep-group.full {
+    grid-column: 1 / -1;
+}
+
+.ep-group label {
+    color: #315A69;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ep-group input,
+.ep-group textarea {
+    width: 100%;
+    padding: 0 14px;
+    border: 1px solid #D5E4E8;
+    border-radius: 10px;
+    background: #F8FCFD;
+    color: #0B354D;
+    font-size: 13px;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: .2s ease;
+}
+
+.ep-group input {
+    height: 44px;
+}
+
+.ep-group textarea {
+    min-height: 110px;
+    padding: 12px 14px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.ep-group input:focus,
+.ep-group textarea:focus {
+    border-color: #17B8C8;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(23,184,200,.14);
+}
+
+.ep-help {
+    color: #81939B;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Informasi status akun */
+.ep-status-info {
+    margin-top: 24px;
+    padding: 15px 18px;
+    border-radius: 11px;
+    background: #EAF4F6;
+    color: #315A69;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.ep-status-info strong {
+    color: #0B354D;
+}
+
+/* Tombol aksi */
+.ep-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid #EDF2F3;
+}
+
+.ep-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: .25s ease;
+}
+
+.ep-btn-batal {
+    border: 1px solid #D5E4E8;
+    background: #FFFFFF;
+    color: #526C78;
+}
+
+.ep-btn-batal:hover {
+    background: #EAF3F6;
+    color: #0B354D;
+}
+
+.ep-btn-simpan {
+    border: none;
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    color: #FFFFFF;
+}
+
+.ep-btn-simpan:hover {
+    background: linear-gradient(110deg, #082B40, #117F91);
+    transform: translateY(-2px);
+}
+
+/* Responsive edit profil */
+@media (max-width: 650px) {
+    .ep-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .ep-group.full {
+        grid-column: auto;
+    }
+
+    .ep-actions {
+        flex-direction: column-reverse;
+    }
+
+    .ep-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .ep-back {
+        width: 100%;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+}
+
+/* ========================================
+   UBAH PASSWORD PETUGAS
+======================================== */
+
+.pw-layout {
+    max-width: 720px;
+}
+
+/* Alert */
+.pw-alert {
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.pw-alert.sukses {
+    background: #E2F5F1;
+    border-color: #BFE6DE;
+    color: #087C72;
+}
+
+.pw-alert.gagal {
+    background: #FCEBEC;
+    border-color: #F5C9CC;
+    color: #B42318;
+}
+
+/* Informasi password */
+.pw-info {
+    margin-bottom: 22px;
+    padding: 14px 18px;
+    border-radius: 11px;
+    background: #EAF4F6;
+    color: #315A69;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.pw-info strong {
+    color: #0B354D;
+}
+
+/* Form password */
+.pw-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+}
+
+.pw-group label {
+    color: #315A69;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.pw-group input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid #D5E4E8;
+    border-radius: 10px;
+    background: #F8FCFD;
+    color: #0B354D;
+    font-size: 13px;
+    font-family: inherit;
+    box-sizing: border-box;
+    outline: none;
+    transition: .2s ease;
+}
+
+.pw-group input:focus {
+    border-color: #17B8C8;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(23,184,200,.14);
+}
+
+/* Baris tombol */
+.pw-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid #EDF2F3;
+}
+
+.pw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: .25s ease;
+}
+
+/* Kembali ke Profil */
+.pw-btn-kembali {
+    margin-right: 0;
+    border: none;
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    color: #FFFFFF;
+}
+
+.pw-btn-kembali:hover {
+    background: linear-gradient(110deg, #082B40, #117F91);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Batal */
+.pw-btn-batal {
+    border: 1px solid#d6dde0 ;
+    background: #dbe0e4;
+    color: #46839f;
+}
+
+.pw-btn-batal:hover {
+    background: #EAF3F6;
+    color: #0B354D;
+}
+
+/* Simpan Password */
+.pw-btn-simpan {
+    border: none;
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    color: #FFFFFF;
+}
+
+.pw-btn-simpan:hover {
+    background: linear-gradient(110deg, #082B40, #117F91);
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .pw-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pw-btn {
+        width: 100%;
+    }
+
+    .pw-btn-kembali {
+        margin-right: 0;
+    }
+}
+
+/* =========================================================
+   DETAIL SETORAN PETUGAS
+========================================================= */
+
+/* Tombol kembali */
+.dt-back {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 11px 18px;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #0B354D, #159BAE);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: .25s ease;
+}
+
+.dt-back:hover {
+    background: linear-gradient(110deg, #082B40, #117F91);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Panel khusus detail setoran */
+.dt-panel {
+    background: #FFFFFF;
+    border: 1px solid #E2EDF0;
+    border-radius: 15px;
+    padding: 23px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(11,53,77,.035);
+}
+
+.dt-panel .petugas-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+/* Status setoran */
+.petugas-status.menunggu {
+    background: #FFF4DF;
+    color: #B7791F;
+}
+
+.petugas-status.diterima {
+    background: #E2F5F1;
+    color: #087C72;
+}
+
+.petugas-status.ditolak {
+    background: #FCEBEC;
+    color: #B42318;
+}
+
+/* Informasi detail */
+.dt-block-title {
+    margin: 0 0 14px;
+    color: #0B354D;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.dt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dt-item {
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid #E2EDF0;
+    border-radius: 11px;
+    background: #F8FCFD;
+}
+
+.dt-item.full {
+    grid-column: 1 / -1;
+}
+
+.dt-item span {
+    display: block;
+    margin-bottom: 6px;
+    color: #81939B;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.dt-item strong {
+    display: block;
+    color: #0B354D;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.dt-item.total {
+    background: linear-gradient(115deg, #0B354D, #117F91, #17B8C8);
+    border-color: transparent;
+}
+
+.dt-item.total span {
+    color: rgba(255,255,255,.8);
+}
+
+.dt-item.total strong {
+    color: #FFFFFF;
+    font-size: 20px;
+}
+
+/* Bagian verifikasi */
+.dt-verifikasi-desc {
+    margin: -8px 0 18px;
+    color: #718995;
+    font-size: 13px;
+}
+
+.dt-verifikasi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.dt-action-card {
+    padding: 18px;
+    border: 1px solid #E2EDF0;
+    border-radius: 12px;
+    background: #F8FCFD;
+}
+
+.dt-action-card h4 {
+    margin: 0 0 6px;
+    color: #0B354D;
+    font-size: 14px;
+}
+
+.dt-action-card > p {
+    margin: 0 0 14px;
+    color: #81939B;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.dt-action-card form {
+    margin: 0;
+}
+
+/* Alasan penolakan pada form */
+.dt-alasan-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 14px;
+}
+
+.dt-alasan-group label {
+    color: #315A69;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dt-alasan-group label span {
+    color: #E53935;
+}
+
+.dt-alasan-group textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #D5E4E8;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #0B354D;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.6;
+    resize: vertical;
+    box-sizing: border-box;
+    outline: none;
+    transition: .2s ease;
+}
+
+.dt-alasan-group textarea:focus {
+    border-color: #17B8C8;
+    box-shadow: 0 0 0 3px rgba(23,184,200,.14);
+}
+
+.dt-alasan-group small {
+    color: #81939B;
+    font-size: 11px;
+}
+
+/* Tombol terima dan tolak */
+.dt-btn-terima,
+.dt-btn-tolak {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 10px;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: .25s ease;
+}
+
+.dt-btn-terima {
+    background: linear-gradient(110deg, #0D9488, #34BFA8);
+}
+
+.dt-btn-tolak {
+    background: linear-gradient(110deg, #D94545, #F07C7C);
+}
+
+.dt-btn-terima:hover,
+.dt-btn-tolak:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(11,53,77,.15);
+}
+
+/* Informasi setoran selesai diverifikasi */
+.dt-selesai {
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: #EAF4F6;
+    color: #315A69;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.dt-selesai strong.judul {
+    display: block;
+    margin-bottom: 4px;
+    color: #0B354D;
+    font-size: 14px;
+}
+
+.dt-selesai p {
+    margin: 0;
+}
+
+/* Alasan setoran ditolak */
+.dt-alasan-ditolak {
+    margin-top: 18px;
+    padding: 18px 20px;
+    border: 1px solid #F5C9CC;
+    border-radius: 12px;
+    background: #FDF3F3;
+}
+
+.dt-alasan-ditolak-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.dt-alasan-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #FCEBEC;
+    color: #B42318;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.dt-alasan-ditolak h4 {
+    margin: 0 0 3px;
+    color: #B42318;
+    font-size: 14px;
+}
+
+.dt-alasan-ditolak-head p {
+    margin: 0;
+    color: #A8686C;
+    font-size: 11px;
+}
+
+.dt-alasan-ditolak-isi {
+    color: #5B3A3C;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.dt-divider {
+    height: 1px;
+    margin: 24px 0;
+    background: #EDF2F3;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .dt-verifikasi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .dt-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .dt-panel {
+        padding: 15px;
+    }
+
+    .dt-panel .petugas-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dt-panel .petugas-section-heading h2 {
+        font-size: 17px;
+    }
+
+    .dt-back {
+        width: 100%;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+}
+/* TOMBOL KEMBALI DI BAGIAN BAWAH */
+.dt-back-wrapper {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 8px;
+    margin-bottom: 10px;
+}
+
+.dt-back {
+    margin-bottom: 0;
+}
+
+@media (max-width: 480px) {
+    .dt-back-wrapper {
+        width: 100%;
+    }
+
+    .dt-back {
+        width: 100%;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+}
