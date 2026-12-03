@@ -1,8 +1,7 @@
-
 <?php
 session_start();
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] != 'warga') {
+if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'warga') {
     header("Location: ../auth/login.php");
     exit;
 }
@@ -21,19 +20,262 @@ $pesan = '';
 $tipe_pesan = '';
 
 // ===================================
-// PROSES UPDATE PROFIL
+// PENGATURAN FOTO PROFIL
+// ===================================
+
+const FOTO_MAKS_BYTE = 2 * 1024 * 1024; // 2 MB
+
+$folder_foto = dirname(__DIR__) . '/uploads/profil/';
+
+$tipe_foto_diizinkan = [
+    'image/jpeg' => 'jpg',
+    'image/png'  => 'png',
+    'image/webp' => 'webp',
+];
+
+// Hapus file foto lama dari server (aman dari path traversal)
+function hapusFileFoto($folder, $nama_file)
+{
+    $nama_file = basename((string) $nama_file);
+
+    if ($nama_file === '') {
+        return;
+    }
+
+    $path = $folder . $nama_file;
+
+    if (is_file($path)) {
+        @unlink($path);
+    }
+}
+
+// ===================================
+// PROSES FORM
 // ===================================
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    if (
+    $aksi = $_POST['aksi'] ?? 'update_profil';
+
+    // Kiriman melebihi batas post_max_size sehingga $_POST kosong
+    if (empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+
+        $pesan = "Ukuran file terlalu besar. Maksimal 2 MB.";
+        $tipe_pesan = 'error';
+
+    } elseif (
         !isset($_POST['csrf_token']) ||
         !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])
     ) {
+
         $pesan = "Token keamanan tidak valid.";
         $tipe_pesan = 'error';
 
+    } elseif ($aksi === 'ganti_foto') {
+
+        // ---------------------------------
+        // UPLOAD FOTO PROFIL
+        // ---------------------------------
+
+        $file = $_FILES['foto_profil'] ?? null;
+
+        if (!$file || $file['error'] === UPLOAD_ERR_NO_FILE) {
+
+            $pesan = "Silakan pilih foto terlebih dahulu.";
+            $tipe_pesan = 'error';
+
+        } elseif (
+            $file['error'] === UPLOAD_ERR_INI_SIZE ||
+            $file['error'] === UPLOAD_ERR_FORM_SIZE
+        ) {
+
+            $pesan = "Ukuran foto terlalu besar. Maksimal 2 MB.";
+            $tipe_pesan = 'error';
+
+        } elseif ($file['error'] !== UPLOAD_ERR_OK) {
+
+            $pesan = "Foto gagal diunggah. Silakan coba lagi.";
+            $tipe_pesan = 'error';
+
+        } elseif ($file['size'] > FOTO_MAKS_BYTE) {
+
+            $pesan = "Ukuran foto terlalu besar. Maksimal 2 MB.";
+            $tipe_pesan = 'error';
+
+        } elseif (!is_uploaded_file($file['tmp_name'])) {
+
+            $pesan = "File yang dikirim tidak valid.";
+            $tipe_pesan = 'error';
+
+        } else {
+
+            // Periksa tipe file dari isi file, bukan dari nama
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->file($file['tmp_name']);
+
+            $info_gambar = @getimagesize($file['tmp_name']);
+
+            if (!isset($tipe_foto_diizinkan[$mime]) || $info_gambar === false) {
+
+                $pesan = "Format foto harus JPG, PNG, atau WEBP.";
+                $tipe_pesan = 'error';
+
+            } elseif ($info_gambar[0] > 6000 || $info_gambar[1] > 6000) {
+
+                $pesan = "Dimensi foto terlalu besar. Maksimal 6000 x 6000 piksel.";
+                $tipe_pesan = 'error';
+
+            } else {
+
+                if (!is_dir($folder_foto)) {
+                    @mkdir($folder_foto, 0755, true);
+                }
+
+                $nama_baru = 'profil_' . $user_id . '_' .
+                    bin2hex(random_bytes(8)) . '.' .
+                    $tipe_foto_diizinkan[$mime];
+
+                if (!move_uploaded_file($file['tmp_name'], $folder_foto . $nama_baru)) {
+
+                    $pesan = "Foto gagal disimpan di server.";
+                    $tipe_pesan = 'error';
+
+                } else {
+
+                    // Ambil foto lama
+                    $foto_lama = '';
+
+                    $stmt_lama = mysqli_prepare(
+                        $conn,
+                        "SELECT foto_profil FROM users WHERE id = ? AND role = 'warga' LIMIT 1"
+                    );
+
+                    if ($stmt_lama) {
+                        mysqli_stmt_bind_param($stmt_lama, "i", $user_id);
+                        mysqli_stmt_execute($stmt_lama);
+                        $baris_lama = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_lama));
+                        $foto_lama = $baris_lama['foto_profil'] ?? '';
+                        mysqli_stmt_close($stmt_lama);
+                    }
+
+                    // Simpan nama file baru
+                    $stmt_foto = mysqli_prepare(
+                        $conn,
+                        "UPDATE users SET foto_profil = ? WHERE id = ? AND role = 'warga'"
+                    );
+
+                    if ($stmt_foto) {
+
+                        mysqli_stmt_bind_param($stmt_foto, "si", $nama_baru, $user_id);
+
+                        if (mysqli_stmt_execute($stmt_foto)) {
+
+                            hapusFileFoto($folder_foto, $foto_lama);
+
+                            $_SESSION['foto_profil'] = $nama_baru;
+
+                            if (!catatAktivitas(
+                                $conn,
+                                'Foto Profil Diperbarui',
+                                'Foto profil akun berhasil diperbarui.'
+                            )) {
+                                error_log("Gagal mencatat aktivitas foto profil user #" . $user_id);
+                            }
+
+                            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+                            $pesan = "Foto profil berhasil diperbarui.";
+                            $tipe_pesan = 'success';
+
+                        } else {
+
+                            hapusFileFoto($folder_foto, $nama_baru);
+
+                            $pesan = "Gagal menyimpan foto profil.";
+                            $tipe_pesan = 'error';
+                        }
+
+                        mysqli_stmt_close($stmt_foto);
+
+                    } else {
+
+                        hapusFileFoto($folder_foto, $nama_baru);
+
+                        $pesan = "Terjadi kesalahan pada sistem.";
+                        $tipe_pesan = 'error';
+                    }
+                }
+            }
+        }
+
+    } elseif ($aksi === 'hapus_foto') {
+
+        // ---------------------------------
+        // HAPUS FOTO PROFIL
+        // ---------------------------------
+
+        $foto_lama = '';
+
+        $stmt_lama = mysqli_prepare(
+            $conn,
+            "SELECT foto_profil FROM users WHERE id = ? AND role = 'warga' LIMIT 1"
+        );
+
+        if ($stmt_lama) {
+            mysqli_stmt_bind_param($stmt_lama, "i", $user_id);
+            mysqli_stmt_execute($stmt_lama);
+            $baris_lama = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_lama));
+            $foto_lama = $baris_lama['foto_profil'] ?? '';
+            mysqli_stmt_close($stmt_lama);
+        }
+
+        $stmt_hapus = mysqli_prepare(
+            $conn,
+            "UPDATE users SET foto_profil = NULL WHERE id = ? AND role = 'warga'"
+        );
+
+        if ($stmt_hapus) {
+
+            mysqli_stmt_bind_param($stmt_hapus, "i", $user_id);
+
+            if (mysqli_stmt_execute($stmt_hapus)) {
+
+                hapusFileFoto($folder_foto, $foto_lama);
+
+                unset($_SESSION['foto_profil']);
+
+                if (!catatAktivitas(
+                    $conn,
+                    'Foto Profil Dihapus',
+                    'Foto profil akun berhasil dihapus.'
+                )) {
+                    error_log("Gagal mencatat aktivitas hapus foto user #" . $user_id);
+                }
+
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+                $pesan = "Foto profil berhasil dihapus.";
+                $tipe_pesan = 'success';
+
+            } else {
+
+                $pesan = "Gagal menghapus foto profil.";
+                $tipe_pesan = 'error';
+            }
+
+            mysqli_stmt_close($stmt_hapus);
+
+        } else {
+
+            $pesan = "Terjadi kesalahan pada sistem.";
+            $tipe_pesan = 'error';
+        }
+
     } else {
+
+        // ---------------------------------
+        // UPDATE DATA PROFIL
+        // ---------------------------------
 
         $nama_lengkap = trim($_POST['nama_lengkap'] ?? '');
         $email = trim($_POST['email'] ?? '');
@@ -85,7 +327,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 } else {
 
-                    // Update profil
                     $stmt_update = mysqli_prepare(
                         $conn,
                         "UPDATE users
@@ -114,7 +355,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             $_SESSION['nama'] = $nama_lengkap;
 
-                            // Catat aktivitas
                             if (!catatAktivitas(
                                 $conn,
                                 'Profil Diperbarui',
@@ -125,7 +365,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 );
                             }
 
-                            // Regenerasi CSRF
                             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
                             $pesan = "Profil berhasil diperbarui.";
@@ -151,7 +390,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $stmt = mysqli_prepare(
     $conn,
-    "SELECT id, nama_lengkap, username, email, no_hp, alamat, status
+    "SELECT id, nama_lengkap, username, email, no_hp, alamat, status, foto_profil
      FROM users
      WHERE id = ? AND role = 'warga'
      LIMIT 1"
@@ -184,11 +423,16 @@ $alamat = $user['alamat'] ?? '';
 $status = $user['status'] ?? 'aktif';
 
 $inisial = strtoupper(mb_substr($nama_lengkap, 0, 1));
-?>
 
+// Foto profil
+$nama_foto = basename((string) ($user['foto_profil'] ?? ''));
+$ada_foto = $nama_foto !== '' && is_file($folder_foto . $nama_foto);
+$url_foto = '../uploads/profil/' . rawurlencode($nama_foto);
+
+$_SESSION['foto_profil'] = $ada_foto ? $nama_foto : '';
+?>
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <link rel="icon" type="image/png" href="../assets/images/logo-kopling-berjaya.png">
     <meta charset="UTF-8">
@@ -196,853 +440,131 @@ $inisial = strtoupper(mb_substr($nama_lengkap, 0, 1));
 
     <title>Profil Saya - Bank Sampah Digital</title>
 
-    <link rel="stylesheet" href="../assets/css/style.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        /* =====================================
-           GLOBAL
-        ===================================== */
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #F2F7FA;
-            font-family: 'Poppins', sans-serif;
-            color: #183B55;
-        }
-
-        /* =====================================
-           SIDEBAR WARGA
-        ===================================== */
-
-        .warga-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 250px;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            z-index: 1001;
-            color: #fff;
-            background: linear-gradient(180deg, #071F33, #0B2D46);
-            border-right: 1px solid rgba(255,255,255,.08);
-        }
-
-        .sidebar-brand {
-            flex-shrink: 0;
-            padding: 24px 20px 20px;
-            border-bottom: 1px solid rgba(255,255,255,.1);
-        }
-
-        .sidebar-brand-top {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .sidebar-logo {
-            width: 48px;
-            height: 48px;
-            flex-shrink: 0;
-            padding: 3px;
-            border-radius: 50%;
-            background: #fff;
-            overflow: hidden;
-        }
-
-        .sidebar-logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 50%;
-        }
-
-        .sidebar-brand-top > div:last-child {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .sidebar-brand h2 {
-            margin: 0;
-            color: #fff;
-            font-size: 13px;
-            line-height: 1.5;
-            font-weight: 700;
-        }
-
-        .sidebar-brand p {
-            margin: 4px 0 0;
-            color: #AFC4D2;
-            font-size: 9px;
-            line-height: 1.5;
-            letter-spacing: .4px;
-        }
-
-        .sidebar-nav {
-            flex: 1;
-            min-height: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            padding: 14px 12px 20px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        .sidebar-nav::-webkit-scrollbar {
-            display: none;
-            width: 0;
-            height: 0;
-        }
-
-        .sidebar-section-title {
-            margin: 13px 0 6px;
-            padding: 0 10px;
-            color: #8FA9BA;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .sidebar-link {
-            min-height: 43px;
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 10px 12px;
-            margin: 2px 0;
-            border-radius: 9px;
-            color: #D8E5ED;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 500;
-            transition: .2s ease;
-        }
-
-        .sidebar-link:hover,
-        .sidebar-link.active {
-            color: #fff;
-            background: rgba(24,195,216,.17);
-        }
-
-        .sidebar-link.active {
-            box-shadow: inset 3px 0 0 #18C3D8;
-        }
-
-        .sidebar-icon {
-            width: 22px;
-            min-width: 22px;
-            text-align: center;
-            font-size: 16px;
-        }
-
-        .sidebar-logout:hover {
-            background: rgba(255,90,90,.14);
-        }
-
-        /* =====================================
-           KONTEN UTAMA
-        ===================================== */
-
-        .warga-main {
-            width: calc(100% - 250px);
-            min-height: 100vh;
-            margin-left: 250px;
-            padding: 30px 35px;
-        }
-
-        /* =====================================
-           HEADER
-        ===================================== */
-
-        .page-header-row {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-
-        .warga-heading {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .warga-heading h1 {
-            margin: 0;
-            color: #102F43;
-            font-size: 25px;
-            font-weight: 750;
-            letter-spacing: -.4px;
-        }
-
-        .warga-heading p {
-            margin: 7px 0 0;
-            color: #718493;
-            font-size: 12px;
-            line-height: 1.7;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-
-        .mobile-menu-button {
-            display: none;
-            width: 42px;
-            height: 42px;
-            flex-shrink: 0;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 10px;
-            color: #fff;
-            background: linear-gradient(135deg, #071F33, #147F91);
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-        .btn-kembali {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 11px 17px;
-            border-radius: 10px;
-            color: #fff;
-            background: linear-gradient(135deg, #071F33, #147F91);
-            text-decoration: none;
-            font-size: 11px;
-            font-weight: 600;
-            white-space: nowrap;
-            box-shadow: 0 5px 13px rgba(7,31,51,.15);
-            transition: .2s ease;
-        }
-
-        .btn-kembali:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 7px 16px rgba(7,31,51,.22);
-        }
-
-        .sidebar-overlay {
-            display: none;
-        }
-
-        /* =====================================
-           ALERT
-        ===================================== */
-
-        .profil-alert {
-            padding: 13px 16px;
-            margin-bottom: 22px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .profil-alert.success {
-            border: 1px solid #BDE8CE;
-            color: #18794E;
-            background: #E8F7EF;
-        }
-
-        .profil-alert.error {
-            border: 1px solid #F1C3C3;
-            color: #B93838;
-            background: #FDECEC;
-        }
-
-        /* =====================================
-           PROFIL GRID
-        ===================================== */
-
-        .profil-grid {
-            display: grid;
-            grid-template-columns: 300px minmax(0, 1fr);
-            gap: 20px;
-            align-items: start;
-        }
-
-        .profil-card {
-            min-width: 0;
-            overflow: hidden;
-            border: 1px solid #E5EDF2;
-            border-radius: 14px;
-            background: #fff;
-            box-shadow: 0 3px 12px rgba(7,31,51,.035);
-        }
-
-        /* =====================================
-           RINGKASAN PROFIL
-        ===================================== */
-
-        .profil-summary {
-            padding: 25px 22px;
-            text-align: center;
-        }
-
-        .profil-avatar {
-            width: 76px;
-            height: 76px;
-            margin: 0 auto 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 4px solid #E6F5F7;
-            border-radius: 50%;
-            color: #fff;
-            background: linear-gradient(135deg, #071F33, #147F91);
-            font-size: 28px;
-            font-weight: 700;
-        }
-
-        .profil-summary h2 {
-            margin: 0 0 5px;
-            color: #102F43;
-            font-size: 17px;
-            font-weight: 700;
-            word-break: break-word;
-        }
-
-        .profil-summary .username {
-            margin: 0 0 14px;
-            color: #8293A0;
-            font-size: 11px;
-        }
-
-        .status-akun {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 12px;
-            border-radius: 20px;
-            color: #18794E;
-            background: #E6F6ED;
-            font-size: 10px;
-            font-weight: 600;
-            text-transform: capitalize;
-        }
-
-        .status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: #24A36F;
-        }
-
-        .profil-info {
-            margin-top: 21px;
-            padding-top: 19px;
-            border-top: 1px solid #E8EEF2;
-            text-align: left;
-        }
-
-        .profil-info-item {
-            margin-bottom: 15px;
-        }
-
-        .profil-info-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .profil-info-label {
-            display: block;
-            margin-bottom: 5px;
-            color: #8293A0;
-            font-size: 10px;
-            font-weight: 600;
-            letter-spacing: .5px;
-            text-transform: uppercase;
-        }
-
-        .profil-info-value {
-            color: #435667;
-            font-size: 11px;
-            line-height: 1.7;
-            word-break: break-word;
-        }
-
-        /* =====================================
-           TOMBOL AKUN
-        ===================================== */
-
-        .profil-shortcuts {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-            margin-top: 20px;
-        }
-
-        .btn-ubah-password,
-        .btn-aktivitas {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            padding: 10px 13px;
-            border-radius: 9px;
-            text-decoration: none;
-            font-size: 11px;
-            font-weight: 600;
-            transition: .2s ease;
-        }
-
-        .btn-ubah-password {
-            color: #147F91;
-            background: #EAF5F8;
-            border: 1px solid #C9E3E9;
-        }
-
-        .btn-ubah-password:hover {
-            background: #DDF0F4;
-        }
-
-        .btn-aktivitas {
-            color: #35566B;
-            background: #F2F7FA;
-            border: 1px solid #DCE6EC;
-        }
-
-        .btn-aktivitas:hover {
-            background: #E8EFF4;
-        }
-
-        /* =====================================
-           FORM PROFIL
-        ===================================== */
-
-        .profil-form-card {
-            padding: 25px;
-        }
-
-        .form-heading {
-            margin-bottom: 22px;
-        }
-
-        .form-heading h2 {
-            margin: 0;
-            color: #102F43;
-            font-size: 17px;
-            font-weight: 700;
-        }
-
-        .form-heading p {
-            margin: 7px 0 0;
-            color: #718493;
-            font-size: 11px;
-            line-height: 1.7;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
-
-        .form-group.full {
-            grid-column: 1 / -1;
-        }
-
-        .form-group label {
-            margin-bottom: 8px;
-            color: #526777;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 11px 13px;
-            border: 1px solid #DCE6EC;
-            border-radius: 9px;
-            outline: none;
-            color: #183B55;
-            background: #fff;
-            font-family: 'Poppins', sans-serif;
-            font-size: 11px;
-            transition: .2s ease;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus {
-            border-color: #159BAE;
-            box-shadow: 0 0 0 3px rgba(24,195,216,.10);
-        }
-
-        .form-group input[readonly] {
-            background: #F2F7FA;
-            color: #8293A0;
-            cursor: not-allowed;
-        }
-
-        .form-group textarea {
-            min-height: 105px;
-            resize: vertical;
-        }
-
-        .form-help {
-            margin-top: 6px;
-            color: #8293A0;
-            font-size: 10px;
-        }
-
-        .form-actions {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 1px solid #E8EEF2;
-        }
-
-        .btn-simpan {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 11px 20px;
-            border: none;
-            border-radius: 9px;
-            color: #fff;
-            background: linear-gradient(135deg, #071F33, #147F91);
-            font-family: 'Poppins', sans-serif;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 5px 13px rgba(7,31,51,.13);
-            transition: .2s ease;
-        }
-
-        .btn-simpan:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 7px 16px rgba(7,31,51,.20);
-        }
-
-        /* =====================================
-           RESPONSIVE TABLET
-        ===================================== */
-
-        @media (max-width: 1000px) {
-
-            .warga-main {
-                padding: 25px 22px;
-            }
-
-            .profil-grid {
-                grid-template-columns: 260px minmax(0, 1fr);
-                gap: 15px;
-            }
-
-            .profil-form-card {
-                padding: 20px;
-            }
-
-        }
-
-        /* =====================================
-           RESPONSIVE MOBILE
-        ===================================== */
-
-        @media (max-width: 768px) {
-
-            .warga-sidebar {
-                width: 260px;
-                min-width: 260px;
-                transform: translateX(-100%);
-                transition: transform .3s ease;
-            }
-
-            .warga-sidebar.open {
-                transform: translateX(0);
-            }
-
-            .sidebar-overlay {
-                display: block;
-                position: fixed;
-                inset: 0;
-                z-index: 1000;
-                background: rgba(0,0,0,.45);
-                opacity: 0;
-                visibility: hidden;
-                transition: .3s ease;
-            }
-
-            .sidebar-overlay.show {
-                opacity: 1;
-                visibility: visible;
-            }
-
-            .warga-main {
-                width: 100%;
-                margin-left: 0;
-                padding: 22px 18px 30px;
-            }
-
-            .page-header-row {
-                display: flex;
-                flex-direction: row;
-                align-items: flex-start;
-                justify-content: space-between;
-                gap: 12px;
-            }
-
-            .warga-heading {
-                flex: 1;
-                min-width: 0;
-            }
-
-            .warga-heading h1 {
-                font-size: 22px;
-            }
-
-            .warga-heading p {
-                font-size: 11px;
-            }
-
-            .header-actions {
-                display: flex;
-                flex-direction: column;
-                align-items: flex-end;
-                justify-content: flex-start;
-                flex-shrink: 0;
-                gap: 8px;
-            }
-
-            .mobile-menu-button {
-                display: flex;
-            }
-
-            .btn-kembali {
-                padding: 9px 12px;
-                font-size: 10px;
-            }
-
-            .profil-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .profil-summary {
-                padding: 25px 22px;
-            }
-
-        }
-
-        /* =====================================
-           RESPONSIVE HP KECIL
-        ===================================== */
-
-        @media (max-width: 480px) {
-
-            .warga-main {
-                padding: 19px 13px 25px;
-            }
-
-            .page-header-row {
-                gap: 8px;
-            }
-
-            .warga-heading h1 {
-                font-size: 18px;
-            }
-
-            .warga-heading p {
-                font-size: 10px;
-                line-height: 1.6;
-            }
-
-            .header-actions {
-                gap: 6px;
-            }
-
-            .mobile-menu-button {
-                width: 39px;
-                height: 39px;
-                font-size: 20px;
-            }
-
-            .btn-kembali {
-                padding: 9px 10px;
-                font-size: 9px;
-            }
-
-            .profil-form-card {
-                padding: 18px 15px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
-
-            .form-group.full {
-                grid-column: auto;
-            }
-
-            .form-actions {
-                justify-content: stretch;
-            }
-
-            .btn-simpan {
-                width: 100%;
-            }
-
-        }
-
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/warga.css">
 </head>
 
 <body>
+<div class="dashboard-layout">
 
-<!-- =====================================
-     SIDEBAR WARGA
-===================================== -->
+    <!-- SIDEBAR -->
+    <aside class="warga-sidebar" id="wargaSidebar">
 
-<aside class="warga-sidebar" id="wargaSidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-brand-top">
 
-    <div class="sidebar-brand">
+                <div class="sidebar-logo">
+                    <img src="../assets/images/logo-tps3r.png" alt="Logo TPS 3R">
+                </div>
 
-        <div class="sidebar-brand-top">
+                <div>
+                    <h2>Bank Sampah TPS 3R Kopling Berjaya</h2>
+                    <p>TPS 3R KELURAHAN PULAU KAROMAH</p>
+                </div>
 
-            <div class="sidebar-logo">
-                <img
-                    src="../assets/images/logo-tps3r.png"
-                    alt="Logo TPS 3R"
-                >
             </div>
-
-            <div>
-                <h2>Bank Sampah TPS 3R Kopling Berjaya</h2>
-                <p>TPS 3R KELURAHAN PULAU KAROMAH</p>
-            </div>
-
         </div>
 
-    </div>
+        <nav class="sidebar-nav">
 
-    <nav class="sidebar-nav">
+            <div class="sidebar-section-title">Utama</div>
 
-        <div class="sidebar-section-title">Utama</div>
+            <a href="dashboard.php" class="sidebar-link">
+                <span class="sidebar-icon">🏠</span>
+                <span>Dashboard</span>
+            </a>
 
-        <a href="dashboard.php" class="sidebar-link">
-            <span class="sidebar-icon">🏠</span>
-            <span>Dashboard</span>
-        </a>
+            <div class="sidebar-section-title">Layanan Warga</div>
 
-        <div class="sidebar-section-title">Layanan Warga</div>
+            <a href="qr_saya.php" class="sidebar-link">
+                <span class="sidebar-icon">▣</span>
+                <span>QR Code Saya</span>
+            </a>
 
-        <a href="qr_saya.php" class="sidebar-link">
-            <span class="sidebar-icon">▣</span>
-            <span>QR Code Saya</span>
-        </a>
+            <a href="ajukan_setoran.php" class="sidebar-link">
+                <span class="sidebar-icon">♻️</span>
+                <span>Ajukan Setoran</span>
+            </a>
 
-        <a href="ajukan_setoran.php" class="sidebar-link">
-            <span class="sidebar-icon">♻️</span>
-            <span>Ajukan Setoran</span>
-        </a>
+            <a href="riwayat_setoran.php" class="sidebar-link">
+                <span class="sidebar-icon">📦</span>
+                <span>Riwayat Setoran</span>
+            </a>
 
-        <a href="riwayat_setoran.php" class="sidebar-link">
-            <span class="sidebar-icon">📦</span>
-            <span>Riwayat Setoran</span>
-        </a>
+            <a href="riwayat_tabungan.php" class="sidebar-link">
+                <span class="sidebar-icon">💰</span>
+                <span>Riwayat Tabungan</span>
+            </a>
 
-        <a href="riwayat_tabungan.php" class="sidebar-link">
-            <span class="sidebar-icon">💰</span>
-            <span>Riwayat Tabungan</span>
-        </a>
+            <a href="ajukan_penarikan.php" class="sidebar-link">
+                <span class="sidebar-icon">💸</span>
+                <span>Penarikan Tabungan</span>
+            </a>
 
-        <a href="ajukan_penarikan.php" class="sidebar-link">
-            <span class="sidebar-icon">💸</span>
-            <span>Penarikan Tabungan</span>
-        </a>
+            <a href="riwayat_penarikan.php" class="sidebar-link">
+                <span class="sidebar-icon">📋</span>
+                <span>Riwayat Penarikan</span>
+            </a>
 
-        <a href="riwayat_penarikan.php" class="sidebar-link">
-            <span class="sidebar-icon">📋</span>
-            <span>Riwayat Penarikan</span>
-        </a>
+            <a href="notifikasi.php" class="sidebar-link">
+                <span class="sidebar-icon">🔔</span>
+                <span>Notifikasi</span>
+            </a>
 
-        <a href="notifikasi.php" class="sidebar-link">
-            <span class="sidebar-icon">🔔</span>
-            <span>Notifikasi</span>
-        </a>
+            <div class="sidebar-section-title">Akun</div>
 
-        <div class="sidebar-section-title">Akun</div>
+            <a href="profil.php" class="sidebar-link active">
+                <span class="sidebar-icon">⚙️</span>
+                <span>Profil Saya</span>
+            </a>
 
-        <a href="profil.php" class="sidebar-link active">
-            <span class="sidebar-icon">⚙️</span>
-            <span>Profil Saya</span>
-        </a>
-         <a href="aktivitas.php" class="sidebar-link">
-            <span class="sidebar-icon">🕘</span>
-            <span>Aktivitas Saya</span>
-        </a>
-        <a href="../auth/logout.php" class="sidebar-link sidebar-logout">
-            <span class="sidebar-icon">🚪</span>
-            <span>Logout</span>
-        </a>
+            <a href="aktivitas.php" class="sidebar-link">
+                <span class="sidebar-icon">🕘</span>
+                <span>Aktivitas Saya</span>
+            </a>
 
-    </nav>
+            <a href="../auth/logout.php" class="sidebar-link sidebar-logout">
+                <span class="sidebar-icon">🚪</span>
+                <span>Logout</span>
+            </a>
 
-</aside>
+        </nav>
 
-<!-- OVERLAY -->
+    </aside>
 
-<div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <!-- OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-<!-- =====================================
-     KONTEN UTAMA
-===================================== -->
+    <!-- KONTEN UTAMA -->
+    <main class="main-area">
 
-<main class="warga-main">
+        <!-- HEADER -->
+        <div class="page-header-row">
 
-    <!-- HEADER -->
+            <div class="warga-heading">
 
-    <div class="page-header-row">
+                <div class="warga-title-line">
+                    <h1>Profil Saya</h1>
 
-        <div class="warga-heading">
+                    <button
+                        type="button"
+                        class="mobile-menu-button"
+                        id="mobileMenuButton"
+                        aria-label="Buka menu"
+                        aria-expanded="false"
+                    >
+                        ☰
+                    </button>
+                </div>
 
-            <h1>Profil Saya</h1>
+                <p>Kelola informasi pribadi akun Bank Sampah Digital.</p>
 
-            <p>
-                Kelola informasi pribadi akun Bank Sampah Digital.
-            </p>
-
-        </div>
-
-        <div class="header-actions">
-
-            <button
-                type="button"
-                class="mobile-menu-button"
-                id="mobileMenuButton"
-                aria-label="Buka menu"
-                aria-expanded="false"
-            >
-                ☰
-            </button>
+            </div>
 
             <a href="dashboard.php" class="btn-kembali">
                 <span>←</span>
@@ -1051,287 +573,414 @@ $inisial = strtoupper(mb_substr($nama_lengkap, 0, 1));
 
         </div>
 
-    </div>
+        <!-- ALERT -->
+        <?php if ($pesan !== ''): ?>
 
-    <!-- ALERT -->
+            <div class="profil-alert <?= $tipe_pesan === 'success' ? 'success' : 'error' ?>">
+                <i class="fa-solid <?= $tipe_pesan === 'success' ? 'fa-circle-check' : 'fa-triangle-exclamation' ?>"></i>
+                <?= htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8') ?>
+            </div>
 
-    <?php if ($pesan !== ''): ?>
+        <?php endif; ?>
 
-        <div class="profil-alert <?= $tipe_pesan === 'success' ? 'success' : 'error' ?>">
-            <?= htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8') ?>
-        </div>
+        <!-- GRID PROFIL -->
+        <div class="profil-grid">
 
-    <?php endif; ?>
+            <!-- RINGKASAN PROFIL -->
+            <div class="profil-card">
 
-    <!-- =====================================
-         GRID PROFIL
-    ===================================== -->
+                <div class="profil-summary">
 
-    <div class="profil-grid">
+                    <!-- FOTO PROFIL -->
+                    <form
+                        method="POST"
+                        action="profil.php"
+                        enctype="multipart/form-data"
+                        id="formFoto"
+                    >
 
-        <!-- RINGKASAN PROFIL -->
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                        >
 
-        <div class="profil-card">
+                        <input type="hidden" name="aksi" value="ganti_foto">
 
-            <div class="profil-summary">
+                        <div class="profil-avatar-wrap">
 
-                <div class="profil-avatar">
-                    <?= htmlspecialchars($inisial, ENT_QUOTES, 'UTF-8') ?>
-                </div>
+                            <div class="profil-avatar" id="avatarBox">
 
-                <h2>
-                    <?= htmlspecialchars($nama_lengkap, ENT_QUOTES, 'UTF-8') ?>
-                </h2>
+                                <?php if ($ada_foto): ?>
+                                    <img
+                                        src="<?= htmlspecialchars($url_foto, ENT_QUOTES, 'UTF-8') ?>"
+                                        alt="Foto profil"
+                                        id="avatarImg"
+                                    >
+                                <?php else: ?>
+                                    <span id="avatarInisial">
+                                        <?= htmlspecialchars($inisial, ENT_QUOTES, 'UTF-8') ?>
+                                    </span>
+                                <?php endif; ?>
 
-                <p class="username">
-                    @<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>
-                </p>
+                            </div>
 
-                <span class="status-akun">
-                    <span class="status-dot"></span>
-                    <?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>
-                </span>
+                            <label
+                                for="foto_profil"
+                                class="profil-avatar-edit"
+                                title="Pilih foto"
+                            >
+                                <i class="fa-solid fa-camera"></i>
+                            </label>
 
-                <div class="profil-info">
+                            <input
+                                type="file"
+                                name="foto_profil"
+                                id="foto_profil"
+                                accept="image/jpeg,image/png,image/webp"
+                                hidden
+                            >
 
-                    <div class="profil-info-item">
-                        <span class="profil-info-label">Email</span>
-
-                        <div class="profil-info-value">
-                            <?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>
                         </div>
+
+                        <p class="profil-foto-hint">
+                            JPG, PNG, atau WEBP. Maksimal 2 MB.
+                        </p>
+
+                        <p class="profil-foto-error" id="fotoError" hidden></p>
+
+                        <div class="profil-foto-actions" id="fotoActions" hidden>
+
+                            <button type="submit" class="btn-foto-simpan">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                Simpan Foto
+                            </button>
+
+                            <button type="button" class="btn-foto-batal" id="fotoBatal">
+                                Batal
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <?php if ($ada_foto): ?>
+
+                        <form
+                            method="POST"
+                            action="profil.php"
+                            class="profil-foto-hapus"
+                            onsubmit="return confirm('Hapus foto profil?');"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                            >
+
+                            <input type="hidden" name="aksi" value="hapus_foto">
+
+                            <button type="submit" class="btn-foto-hapus">
+                                <i class="fa-solid fa-trash-can"></i>
+                                Hapus foto
+                            </button>
+
+                        </form>
+
+                    <?php endif; ?>
+
+                    <h2>
+                        <?= htmlspecialchars($nama_lengkap, ENT_QUOTES, 'UTF-8') ?>
+                    </h2>
+
+                    <p class="username">
+                        @<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>
+                    </p>
+
+                    <span class="status-akun">
+                        <span class="status-dot"></span>
+                        <?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>
+                    </span>
+
+                    <div class="profil-info">
+
+                        <div class="profil-info-item">
+                            <span class="profil-info-label">Email</span>
+
+                            <div class="profil-info-value">
+                                <?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>
+                            </div>
+                        </div>
+
+                        <div class="profil-info-item">
+                            <span class="profil-info-label">Nomor HP</span>
+
+                            <div class="profil-info-value">
+                                <?= htmlspecialchars($no_hp ?: '-', ENT_QUOTES, 'UTF-8') ?>
+                            </div>
+                        </div>
+
+                        <div class="profil-info-item">
+                            <span class="profil-info-label">Alamat</span>
+
+                            <div class="profil-info-value">
+                                <?= nl2br(htmlspecialchars($alamat ?: '-', ENT_QUOTES, 'UTF-8')) ?>
+                            </div>
+                        </div>
+
                     </div>
 
-                    <div class="profil-info-item">
-                        <span class="profil-info-label">Nomor HP</span>
+                    <div class="profil-shortcuts">
 
-                        <div class="profil-info-value">
-                            <?= htmlspecialchars($no_hp ?: '-', ENT_QUOTES, 'UTF-8') ?>
-                        </div>
+                        <a href="ubah_password.php" class="btn-ubah-password">
+                            <i class="fa-solid fa-lock"></i>
+                            Ubah Password
+                        </a>
+
+                        <a href="aktivitas.php" class="btn-aktivitas">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            Aktivitas Saya
+                        </a>
+
                     </div>
-
-                    <div class="profil-info-item">
-                        <span class="profil-info-label">Alamat</span>
-
-                        <div class="profil-info-value">
-                            <?= nl2br(htmlspecialchars($alamat ?: '-', ENT_QUOTES, 'UTF-8')) ?>
-                        </div>
-                    </div>
-
-                </div>
-
-                <div class="profil-shortcuts">
-
-                    <a href="ubah_password.php" class="btn-ubah-password">
-                        🔒 Ubah Password
-                    </a>
-
-                    <a href="aktivitas.php" class="btn-aktivitas">
-                        🕘 Aktivitas Saya
-                    </a>
 
                 </div>
 
             </div>
 
-        </div>
+            <!-- FORM EDIT PROFIL -->
+            <div class="profil-card profil-form-card">
 
-        <!-- FORM EDIT PROFIL -->
+                <div class="profil-form-heading">
 
-        <div class="profil-card profil-form-card">
+                    <h2>Informasi Pribadi</h2>
 
-            <div class="form-heading">
+                    <p>Perbarui informasi yang digunakan pada akun Anda.</p>
 
-                <h2>Informasi Pribadi</h2>
+                </div>
 
-                <p>
-                    Perbarui informasi yang digunakan pada akun Anda.
-                </p>
+                <form method="POST" action="profil.php">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+                    <input type="hidden" name="aksi" value="update_profil">
+
+                    <div class="profil-form-grid">
+
+                        <div class="profil-form-group">
+
+                            <label for="nama_lengkap">Nama Lengkap</label>
+
+                            <input
+                                type="text"
+                                id="nama_lengkap"
+                                name="nama_lengkap"
+                                value="<?= htmlspecialchars($nama_lengkap, ENT_QUOTES, 'UTF-8') ?>"
+                                maxlength="100"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="profil-form-group">
+
+                            <label for="username">Username</label>
+
+                            <input
+                                type="text"
+                                id="username"
+                                value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
+                                readonly
+                            >
+
+                            <span class="profil-form-help">
+                                Username tidak dapat diubah.
+                            </span>
+
+                        </div>
+
+                        <div class="profil-form-group">
+
+                            <label for="email">Email</label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>"
+                                maxlength="150"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="profil-form-group">
+
+                            <label for="no_hp">Nomor HP</label>
+
+                            <input
+                                type="text"
+                                id="no_hp"
+                                name="no_hp"
+                                value="<?= htmlspecialchars($no_hp, ENT_QUOTES, 'UTF-8') ?>"
+                                maxlength="20"
+                                placeholder="Contoh: 081234567890"
+                            >
+
+                        </div>
+
+                        <div class="profil-form-group full">
+
+                            <label for="alamat">Alamat</label>
+
+                            <textarea
+                                id="alamat"
+                                name="alamat"
+                                maxlength="500"
+                                placeholder="Masukkan alamat lengkap Anda..."
+                            ><?= htmlspecialchars($alamat, ENT_QUOTES, 'UTF-8') ?></textarea>
+
+                            <span class="profil-form-help">
+                                Maksimal 500 karakter.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="profil-form-actions">
+
+                        <button type="submit" class="btn-simpan-profil">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Simpan Perubahan
+                        </button>
+
+                    </div>
+
+                </form>
 
             </div>
 
-            <form method="POST" action="profil.php">
-
-                <input
-                    type="hidden"
-                    name="csrf_token"
-                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>"
-                >
-
-                <div class="form-grid">
-
-                    <!-- NAMA -->
-
-                    <div class="form-group">
-
-                        <label for="nama_lengkap">
-                            Nama Lengkap
-                        </label>
-
-                        <input
-                            type="text"
-                            id="nama_lengkap"
-                            name="nama_lengkap"
-                            value="<?= htmlspecialchars($nama_lengkap, ENT_QUOTES, 'UTF-8') ?>"
-                            maxlength="100"
-                            required
-                        >
-
-                    </div>
-
-                    <!-- USERNAME -->
-
-                    <div class="form-group">
-
-                        <label for="username">
-                            Username
-                        </label>
-
-                        <input
-                            type="text"
-                            id="username"
-                            value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>"
-                            readonly
-                        >
-
-                        <span class="form-help">
-                            Username tidak dapat diubah.
-                        </span>
-
-                    </div>
-
-                    <!-- EMAIL -->
-
-                    <div class="form-group">
-
-                        <label for="email">
-                            Email
-                        </label>
-
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>"
-                            maxlength="150"
-                            required
-                        >
-
-                    </div>
-
-                    <!-- NOMOR HP -->
-
-                    <div class="form-group">
-
-                        <label for="no_hp">
-                            Nomor HP
-                        </label>
-
-                        <input
-                            type="text"
-                            id="no_hp"
-                            name="no_hp"
-                            value="<?= htmlspecialchars($no_hp, ENT_QUOTES, 'UTF-8') ?>"
-                            maxlength="20"
-                            placeholder="Contoh: 081234567890"
-                        >
-
-                    </div>
-
-                    <!-- ALAMAT -->
-
-                    <div class="form-group full">
-
-                        <label for="alamat">
-                            Alamat
-                        </label>
-
-                        <textarea
-                            id="alamat"
-                            name="alamat"
-                            maxlength="500"
-                            placeholder="Masukkan alamat lengkap Anda..."
-                        ><?= htmlspecialchars($alamat, ENT_QUOTES, 'UTF-8') ?></textarea>
-
-                        <span class="form-help">
-                            Maksimal 500 karakter.
-                        </span>
-
-                    </div>
-
-                </div>
-
-                <div class="form-actions">
-
-                    <button type="submit" class="btn-simpan">
-                        💾 Simpan Perubahan
-                    </button>
-
-                </div>
-
-            </form>
-
         </div>
 
-    </div>
+        <footer class="page-footer">
+            © <?= date('Y'); ?> Bank Sampah Digital. Bersama Jaga Lingkungan.
+        </footer>
 
-</main>
+    </main>
 
-<!-- =====================================
-     JAVASCRIPT HAMBURGER
-===================================== -->
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
+    /* ===== HAMBURGER MENU ===== */
     const menuButton = document.getElementById('mobileMenuButton');
-    const sidebar = document.getElementById('wargaSidebar');
-    const overlay = document.getElementById('sidebarOverlay');
+    const sidebar    = document.getElementById('wargaSidebar');
+    const overlay    = document.getElementById('sidebarOverlay');
 
     if (menuButton && sidebar && overlay) {
 
-        function tutupMenu() {
-
-            sidebar.classList.remove('open');
-            overlay.classList.remove('show');
-
-            menuButton.innerHTML = '☰';
-
-            menuButton.setAttribute('aria-expanded', 'false');
-
+        function setSidebar(open) {
+            sidebar.classList.toggle('open', open);
+            overlay.classList.toggle('show', open);
+            menuButton.innerHTML = open ? '✕' : '☰';
+            menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
         }
 
         menuButton.addEventListener('click', function () {
-
-            const terbuka = sidebar.classList.toggle('open');
-
-            overlay.classList.toggle('show', terbuka);
-
-            menuButton.innerHTML = terbuka ? '✕' : '☰';
-
-            menuButton.setAttribute(
-                'aria-expanded',
-                String(terbuka)
-            );
-
+            setSidebar(!sidebar.classList.contains('open'));
         });
 
-        overlay.addEventListener('click', tutupMenu);
+        overlay.addEventListener('click', function () {
+            setSidebar(false);
+        });
 
-        sidebar.querySelectorAll('.sidebar-link').forEach(link => {
-            link.addEventListener('click', tutupMenu);
+        sidebar.querySelectorAll('.sidebar-link').forEach(function (link) {
+            link.addEventListener('click', function () {
+                setSidebar(false);
+            });
         });
 
         document.addEventListener('keydown', function (event) {
-
-            if (event.key === 'Escape') {
-                tutupMenu();
-            }
-
+            if (event.key === 'Escape') setSidebar(false);
         });
 
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 700) setSidebar(false);
+        });
     }
 
+    /* ===== PRATINJAU FOTO PROFIL ===== */
+    const inputFoto   = document.getElementById('foto_profil');
+    const avatarBox   = document.getElementById('avatarBox');
+    const fotoActions = document.getElementById('fotoActions');
+    const fotoBatal   = document.getElementById('fotoBatal');
+    const fotoError   = document.getElementById('fotoError');
+
+    if (!inputFoto || !avatarBox) return;
+
+    const isiAwal = avatarBox.innerHTML;
+    const tipeBoleh = ['image/jpeg', 'image/png', 'image/webp'];
+    const maksByte = 2 * 1024 * 1024;
+
+    function tampilError(teks) {
+        fotoError.textContent = teks;
+        fotoError.hidden = false;
+    }
+
+    function resetPilihan() {
+        inputFoto.value = '';
+        avatarBox.innerHTML = isiAwal;
+        fotoActions.hidden = true;
+        fotoError.hidden = true;
+    }
+
+    inputFoto.addEventListener('change', function () {
+
+        fotoError.hidden = true;
+
+        const file = inputFoto.files[0];
+
+        if (!file) {
+            resetPilihan();
+            return;
+        }
+
+        if (tipeBoleh.indexOf(file.type) === -1) {
+            resetPilihan();
+            tampilError('Format foto harus JPG, PNG, atau WEBP.');
+            return;
+        }
+
+        if (file.size > maksByte) {
+            resetPilihan();
+            tampilError('Ukuran foto terlalu besar. Maksimal 2 MB.');
+            return;
+        }
+
+        const pembaca = new FileReader();
+
+        pembaca.onload = function (e) {
+            avatarBox.innerHTML = '';
+
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.alt = 'Pratinjau foto profil';
+
+            avatarBox.appendChild(img);
+            fotoActions.hidden = false;
+        };
+
+        pembaca.readAsDataURL(file);
+    });
+
+    fotoBatal.addEventListener('click', resetPilihan);
 });
 </script>
 

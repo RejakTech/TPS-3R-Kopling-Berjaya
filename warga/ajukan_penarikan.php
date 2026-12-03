@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -125,18 +124,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             } else {
 
-                $nomor_db = $metode === 'transfer'
-                    ? $nomor_rekening
-                    : null;
-
-                $nama_db = $metode === 'transfer'
-                    ? $nama_pemilik
-                    : null;
-
-                $catatan_db = $catatan !== ""
-                    ? $catatan
-                    : null;
-
+                $nomor_db = $metode === 'transfer' ? $nomor_rekening : null;
+                $nama_db  = $metode === 'transfer' ? $nama_pemilik : null;
+                $catatan_db = $catatan !== "" ? $catatan : null;
                 $status = "menunggu";
 
                 // Simpan pengajuan penarikan
@@ -246,7 +236,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <link rel="icon" type="image/png" href="../assets/images/logo-kopling-berjaya.png">
     <meta charset="UTF-8">
@@ -254,625 +243,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <title>Ajukan Penarikan - Bank Sampah Digital</title>
 
-    <link rel="stylesheet" href="../assets/css/style.css">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: 'Poppins', sans-serif;
-            background: #F2F7FA;
-        }
-
-        .dashboard-warga {
-            min-height: 100vh;
-            background: #F2F7FA;
-        }
-
-        /* SIDEBAR */
-        .warga-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 250px;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            z-index: 1001;
-            color: #fff;
-            background: linear-gradient(180deg, #071F33, #0B2D46);
-        }
-
-        .sidebar-brand {
-            flex-shrink: 0;
-            padding: 24px 20px 20px;
-            border-bottom: 1px solid rgba(255,255,255,.1);
-        }
-
-        .sidebar-brand-top {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .sidebar-logo {
-            width: 48px;
-            height: 48px;
-            flex-shrink: 0;
-            padding: 3px;
-            border-radius: 50%;
-            background: #fff;
-        }
-
-        .sidebar-logo img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            border-radius: 50%;
-        }
-
-        .sidebar-brand h2 {
-            margin: 0;
-            color: #fff;
-            font-size: 13px;
-            line-height: 1.5;
-            font-weight: 700;
-        }
-
-        .sidebar-brand p {
-            margin: 4px 0 0;
-            color: #AFC4D2;
-            font-size: 9px;
-            line-height: 1.5;
-            letter-spacing: .4px;
-        }
-
-        .sidebar-nav {
-            flex: 1;
-            min-height: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            padding: 14px 12px 20px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            scrollbar-width: none;
-        }
-
-        .sidebar-nav::-webkit-scrollbar {
-            display: none;
-        }
-
-        .sidebar-section-title {
-            margin: 13px 0 6px;
-            padding: 0 10px;
-            color: #8FA9BA;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .sidebar-link {
-            min-height: 43px;
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 10px 12px;
-            margin: 2px 0;
-            border-radius: 9px;
-            color: #D8E5ED;
-            text-decoration: none;
-            font-size: 12px;
-            transition: .2s ease;
-        }
-
-        .sidebar-link:hover,
-        .sidebar-link.active {
-            color: #fff;
-            background: rgba(24,195,216,.17);
-        }
-
-        .sidebar-link.active {
-            box-shadow: inset 3px 0 0 #18C3D8;
-        }
-
-        .sidebar-link span:first-child {
-            width: 20px;
-            flex-shrink: 0;
-            text-align: center;
-            font-size: 16px;
-        }
-
-        .sidebar-logout:hover {
-            background: rgba(255,90,90,.14);
-        }
-
-        /* KONTEN */
-        .warga-main {
-            width: calc(100% - 250px);
-            min-height: 100vh;
-            margin-left: 250px;
-            padding: 30px 35px;
-        }
-
-        .page-header-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 25px;
-        }
-
-        .warga-heading h1 {
-            margin: 0;
-            color: #102F43;
-            font-size: 25px;
-            font-weight: 750;
-        }
-
-        .warga-heading p {
-            margin: 7px 0 0;
-            color: #718493;
-            font-size: 12px;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn-kembali {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 11px 17px;
-            border-radius: 10px;
-            color: #fff;
-            background: linear-gradient(135deg, #071F33, #147F91);
-            text-decoration: none;
-            font-size: 11px;
-            font-weight: 600;
-            box-shadow: 0 5px 13px rgba(7,31,51,.15);
-            transition: .2s ease;
-            white-space: nowrap;
-        }
-
-        .btn-kembali:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 7px 16px rgba(7,31,51,.22);
-        }
-
-        .mobile-menu-button {
-            display: none;
-            width: 42px;
-            height: 42px;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            border-radius: 10px;
-            color: #fff;
-            background: linear-gradient(135deg, #071F33, #147F91);
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-        .sidebar-overlay {
-            display: none;
-        }
-
-        /* KARTU SALDO */
-        .tabungan-saldo-card {
-            position: relative;
-            overflow: hidden;
-            width: 100%;
-            padding: 25px 28px;
-            margin-bottom: 25px;
-            border-radius: 18px;
-            color: #fff;
-            background: linear-gradient(120deg, #071F33, #147F91);
-            box-shadow: 0 8px 22px rgba(7,31,51,.13);
-        }
-
-        .tabungan-saldo-card::after {
-            content: "";
-            position: absolute;
-            width: 180px;
-            height: 180px;
-            right: -45px;
-            top: -75px;
-            border: 25px solid rgba(255,255,255,.07);
-            border-radius: 50%;
-        }
-
-        .saldo-label {
-            display: block;
-            color: #D5EAF0;
-            font-size: 12px;
-        }
-
-        .tabungan-saldo-card h2 {
-            position: relative;
-            z-index: 1;
-            margin: 10px 0;
-            color: #fff;
-            font-size: 30px;
-            font-weight: 750;
-        }
-
-        .tabungan-saldo-card p {
-            margin: 0;
-            color: #C5DCE4;
-            font-size: 11px;
-        }
-
-        /* FORMULIR */
-        .petugas-form-container {
-            width: 100%;
-            padding: 27px;
-            border: 1px solid #E5EDF2;
-            border-radius: 16px;
-            background: #fff;
-            box-shadow: 0 5px 18px rgba(15,45,65,.045);
-        }
-
-        .petugas-form-heading {
-            margin-bottom: 23px;
-            padding-bottom: 17px;
-            border-bottom: 1px solid #EAF0F4;
-        }
-
-        .petugas-form-heading h2 {
-            margin: 0;
-            color: #102F43;
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-        .petugas-form-heading p {
-            margin: 6px 0 0;
-            color: #82919C;
-            font-size: 11px;
-        }
-
-        .petugas-form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 19px;
-        }
-
-        .petugas-form-group {
-            min-width: 0;
-        }
-
-        .petugas-form-group.full-width {
-            grid-column: 1 / -1;
-        }
-
-        .petugas-form-group label,
-        .rekening-form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #294456;
-            font-size: 12px;
-            font-weight: 650;
-        }
-
-        .petugas-form-group label span,
-        .rekening-form-group label span {
-            color: #E34F4F;
-        }
-
-        .petugas-form-group input,
-        .petugas-form-group select,
-        .petugas-form-group textarea,
-        .rekening-form-group input {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid #DCE6EC;
-            border-radius: 9px;
-            outline: none;
-            color: #294456;
-            background: #FAFCFD;
-            font-family: inherit;
-            font-size: 12px;
-            transition: .2s ease;
-        }
-
-        .petugas-form-group input:focus,
-        .petugas-form-group select:focus,
-        .petugas-form-group textarea:focus,
-        .rekening-form-group input:focus {
-            border-color: #18AFC2;
-            background: #fff;
-            box-shadow: 0 0 0 3px rgba(24,195,216,.1);
-        }
-
-        .petugas-form-group textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-
-        #informasi_rekening {
-            display: none;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-            padding: 17px;
-            border: 1px solid #DCEEF1;
-            border-radius: 12px;
-            background: #F4FAFB;
-        }
-
-        .rekening-form-group {
-            min-width: 0;
-        }
-
-        /* INFORMASI */
-        .penarikan-info {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            margin-top: 22px;
-            padding: 16px 17px;
-            border-left: 4px solid #18B7C9;
-            border-radius: 8px;
-            background: #EFF9FA;
-        }
-
-        .info-icon {
-            width: 27px;
-            height: 27px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            color: #fff;
-            background: #147F91;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .penarikan-info strong {
-            color: #126C7B;
-            font-size: 12px;
-        }
-
-        .penarikan-info p {
-            margin: 5px 0 0;
-            color: #526D7A;
-            font-size: 11px;
-            line-height: 1.7;
-        }
-
-        /* TOMBOL */
-        .petugas-form-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 23px;
-        }
-
-        .btn-batal-petugas,
-        .btn-simpan-petugas {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 11px 19px;
-            border: none;
-            border-radius: 9px;
-            font-family: inherit;
-            font-size: 11px;
-            font-weight: 650;
-            text-decoration: none;
-            cursor: pointer;
-            transition: .2s ease;
-        }
-
-        .btn-batal-petugas {
-            color: #526777;
-            background: #EDF2F5;
-        }
-
-        .btn-simpan-petugas {
-            color: #fff;
-            background: linear-gradient(135deg, #0B2D46, #147F91);
-        }
-
-        .btn-batal-petugas:hover,
-        .btn-simpan-petugas:hover {
-            transform: translateY(-2px);
-        }
-
-        .form-alert-error {
-            padding: 13px 16px;
-            margin-bottom: 18px;
-            border: 1px solid #F3CACA;
-            border-radius: 9px;
-            color: #A83232;
-            background: #FFF2F2;
-            font-size: 12px;
-        }
-
-        /* RESPONSIVE TABLET DAN HP */
-        @media (max-width: 768px) {
-
-            .warga-sidebar {
-                width: 260px;
-                min-width: 260px;
-                transform: translateX(-100%);
-                transition: transform .3s ease;
-            }
-
-            .warga-sidebar.open {
-                transform: translateX(0);
-            }
-
-            .sidebar-overlay {
-                display: block;
-                position: fixed;
-                inset: 0;
-                z-index: 1000;
-                background: rgba(0,0,0,.45);
-                opacity: 0;
-                visibility: hidden;
-                transition: .3s ease;
-            }
-
-            .sidebar-overlay.show {
-                opacity: 1;
-                visibility: visible;
-            }
-
-            .warga-main {
-                width: 100%;
-                margin-left: 0;
-                padding: 22px 18px 30px;
-            }
-
-            .mobile-menu-button {
-                display: flex;
-            }
-
-            .page-header-row {
-                align-items: flex-start;
-            }
-
-            .header-actions {
-                flex-direction: column;
-                align-items: flex-end;
-                flex-shrink: 0;
-                gap: 8px;
-            }
-
-            .warga-heading h1 {
-                font-size: 22px;
-            }
-
-            .petugas-form-container {
-                padding: 21px;
-            }
-        }
-
-        @media (max-width: 480px) {
-
-            .warga-main {
-                padding: 19px 13px 25px;
-            }
-
-            .page-header-row {
-                gap: 8px;
-            }
-
-            .warga-heading h1 {
-                font-size: 18px;
-            }
-
-            .warga-heading p {
-                font-size: 10px;
-                line-height: 1.6;
-            }
-
-            .header-actions {
-                gap: 6px;
-            }
-
-            .mobile-menu-button {
-                width: 39px;
-                height: 39px;
-                font-size: 20px;
-            }
-
-            .btn-kembali {
-                padding: 9px 10px;
-                font-size: 9px;
-            }
-
-            .tabungan-saldo-card {
-                padding: 21px;
-            }
-
-            .tabungan-saldo-card h2 {
-                font-size: 25px;
-            }
-
-            .petugas-form-container {
-                padding: 17px 14px;
-            }
-
-            .petugas-form-grid {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-
-            .petugas-form-group.full-width {
-                grid-column: auto;
-            }
-
-            #informasi_rekening {
-                grid-template-columns: 1fr;
-            }
-
-            .petugas-form-actions {
-                flex-direction: column-reverse;
-            }
-
-            .btn-batal-petugas,
-            .btn-simpan-petugas {
-                width: 100%;
-            }
-        }
-
-/* FIX: FORMULIR MEMENUHI SELURUH LEBAR KONTEN */
-
-.warga-main {
-    width: calc(100% - 250px) !important;
-    max-width: none !important;
-}
-
-.petugas-form-container {
-    display: block !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    box-sizing: border-box !important;
-}
-
-.tabungan-saldo-card {
-    width: 100% !important;
-    max-width: none !important;
-    box-sizing: border-box !important;
-}
-
-@media (max-width: 768px) {
-    .warga-main {
-        width: 100% !important;
-        max-width: none !important;
-    }
-
-    .petugas-form-container {
-        width: 100% !important;
-        max-width: none !important;
-    }
-}
-
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/warga.css">
 </head>
 
 <body>
-
-<div class="dashboard-warga">
+<div class="dashboard-layout">
 
     <!-- SIDEBAR -->
     <aside class="warga-sidebar" id="wargaSidebar">
@@ -897,59 +278,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="sidebar-section-title">Utama</div>
 
             <a href="dashboard.php" class="sidebar-link">
-                <span>🏠</span>
+                <span class="sidebar-icon">🏠</span>
                 <span>Dashboard</span>
             </a>
 
             <div class="sidebar-section-title">Layanan Warga</div>
 
             <a href="qr_saya.php" class="sidebar-link">
-                <span>▣</span>
+                <span class="sidebar-icon">▣</span>
                 <span>QR Code Saya</span>
             </a>
 
             <a href="ajukan_setoran.php" class="sidebar-link">
-                <span>♻️</span>
+                <span class="sidebar-icon">♻️</span>
                 <span>Ajukan Setoran</span>
             </a>
 
             <a href="riwayat_setoran.php" class="sidebar-link">
-                <span>📦</span>
+                <span class="sidebar-icon">📦</span>
                 <span>Riwayat Setoran</span>
             </a>
 
             <a href="riwayat_tabungan.php" class="sidebar-link">
-                <span>💰</span>
+                <span class="sidebar-icon">💰</span>
                 <span>Riwayat Tabungan</span>
             </a>
 
             <a href="ajukan_penarikan.php" class="sidebar-link active">
-                <span>💸</span>
+                <span class="sidebar-icon">💸</span>
                 <span>Penarikan Tabungan</span>
             </a>
 
             <a href="riwayat_penarikan.php" class="sidebar-link">
-                <span>📋</span>
+                <span class="sidebar-icon">📋</span>
                 <span>Riwayat Penarikan</span>
             </a>
 
             <a href="notifikasi.php" class="sidebar-link">
-                <span>🔔</span>
+                <span class="sidebar-icon">🔔</span>
                 <span>Notifikasi</span>
             </a>
 
             <div class="sidebar-section-title">Akun</div>
 
             <a href="profil.php" class="sidebar-link">
-                <span>⚙️</span>
+                <span class="sidebar-icon">⚙️</span>
                 <span>Profil Saya</span>
             </a>
-             <a href="aktivitas.php" class="sidebar-link">
-            <span class="sidebar-icon">🕘</span>
-            <span>Aktivitas Saya</span>
-        </a>
+
+            <a href="aktivitas.php" class="sidebar-link">
+                <span class="sidebar-icon">🕘</span>
+                <span>Aktivitas Saya</span>
+            </a>
+
             <a href="../auth/logout.php" class="sidebar-link sidebar-logout">
-                <span>🚪</span>
+                <span class="sidebar-icon">🚪</span>
                 <span>Logout</span>
             </a>
 
@@ -961,39 +344,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- KONTEN UTAMA -->
-    <main class="warga-main">
+    <main class="main-area">
 
         <!-- HEADER -->
         <div class="page-header-row">
 
             <div class="warga-heading">
 
-                <h1>Penarikan Tabungan</h1>
+                <div class="warga-title-line">
+                    <h1>Penarikan Tabungan</h1>
 
-                <p>
-                    Ajukan penarikan saldo tabungan Bank Sampah Digital.
-                </p>
+                    <button
+                        type="button"
+                        class="mobile-menu-button"
+                        id="mobileMenuButton"
+                        aria-label="Buka menu"
+                        aria-expanded="false"
+                    >
+                        ☰
+                    </button>
+                </div>
 
-            </div>
-
-            <div class="header-actions">
-
-                <button
-                    type="button"
-                    class="mobile-menu-button"
-                    id="mobileMenuButton"
-                    aria-label="Buka menu"
-                    aria-expanded="false"
-                >
-                    ☰
-                </button>
-
-                <a href="dashboard.php" class="btn-kembali">
-                    <span>←</span>
-                    Kembali ke Dashboard
-                </a>
+                <p>Ajukan penarikan saldo tabungan Bank Sampah Digital.</p>
 
             </div>
+
+            <a href="dashboard.php" class="btn-kembali">
+                <span>←</span>
+                Kembali ke Dashboard
+            </a>
 
         </div>
 
@@ -1001,7 +380,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php if ($error !== "") : ?>
 
             <div class="form-alert-error">
-                ⚠️ <?php echo htmlspecialchars($error); ?>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <?php echo htmlspecialchars($error); ?>
             </div>
 
         <?php endif; ?>
@@ -1009,7 +389,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- INFORMASI SALDO -->
         <div class="tabungan-saldo-card">
 
-            <span class="saldo-label">💰 Saldo Tersedia</span>
+            <span class="saldo-label">
+                <i class="fa-solid fa-wallet"></i> Saldo Tersedia
+            </span>
 
             <h2>
                 Rp <?php echo number_format($saldo, 0, ',', '.'); ?>
@@ -1026,9 +408,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 <h2>Formulir Penarikan</h2>
 
-                <p>
-                    Lengkapi informasi penarikan tabungan dengan benar.
-                </p>
+                <p>Lengkapi informasi penarikan tabungan dengan benar.</p>
 
             </div>
 
@@ -1055,7 +435,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 type="number"
                                 name="jumlah"
                                 min="0.01"
-                                max="<?php echo htmlspecialchars((string)$saldo); ?>"
+                                max="<?php echo htmlspecialchars((string) $saldo); ?>"
                                 step="0.01"
                                 placeholder="Masukkan nominal penarikan"
                                 value="<?php echo htmlspecialchars($jumlah); ?>"
@@ -1088,10 +468,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                         <!-- INFORMASI REKENING -->
-                        <div
-                            id="informasi_rekening"
-                            class="petugas-form-group full-width"
-                        >
+                        <div id="informasi_rekening" class="full-width">
 
                             <div class="rekening-form-group">
 
@@ -1148,7 +525,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <!-- INFORMASI -->
                     <div class="penarikan-info">
 
-                        <div class="info-icon">i</div>
+                        <div class="info-icon">
+                            <i class="fa-solid fa-info"></i>
+                        </div>
 
                         <div>
                             <strong>Informasi Penarikan</strong>
@@ -1170,7 +549,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </a>
 
                         <button type="submit" class="btn-simpan-petugas">
-                            💸 Ajukan Penarikan
+                            Ajukan Penarikan
                         </button>
 
                     </div>
@@ -1179,13 +558,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <?php else : ?>
 
-                <div class="form-alert-error">
+                <div class="form-alert-error" style="margin:20px;">
                     Saldo tabungan kamu masih kosong atau rekening belum tersedia.
                 </div>
 
             <?php endif; ?>
 
         </div>
+
+        <footer class="page-footer">
+            © <?php echo date('Y'); ?> Bank Sampah Digital. Bersama Jaga Lingkungan.
+        </footer>
 
     </main>
 
@@ -1194,88 +577,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
-    // =================================
-    // HAMBURGER SIDEBAR
-    // =================================
-
+    /* ===== HAMBURGER SIDEBAR ===== */
     const menuButton = document.getElementById('mobileMenuButton');
-    const sidebar = document.getElementById('wargaSidebar');
-    const overlay = document.getElementById('sidebarOverlay');
+    const sidebar    = document.getElementById('wargaSidebar');
+    const overlay    = document.getElementById('sidebarOverlay');
 
     if (menuButton && sidebar && overlay) {
 
-        function bukaTutupMenu() {
-
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('show');
-
-            const isOpen = sidebar.classList.contains('open');
-
-            menuButton.innerHTML = isOpen ? '✕' : '☰';
-
-            menuButton.setAttribute(
-                'aria-expanded',
-                isOpen ? 'true' : 'false'
-            );
+        function setSidebar(open) {
+            sidebar.classList.toggle('open', open);
+            overlay.classList.toggle('show', open);
+            menuButton.innerHTML = open ? '✕' : '☰';
+            menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
         }
 
-        menuButton.addEventListener('click', bukaTutupMenu);
+        menuButton.addEventListener('click', function () {
+            setSidebar(!sidebar.classList.contains('open'));
+        });
 
         overlay.addEventListener('click', function () {
-
-            sidebar.classList.remove('open');
-            overlay.classList.remove('show');
-
-            menuButton.innerHTML = '☰';
-            menuButton.setAttribute('aria-expanded', 'false');
-
+            setSidebar(false);
         });
 
-        sidebar.querySelectorAll('.sidebar-link').forEach(link => {
-
+        sidebar.querySelectorAll('.sidebar-link').forEach(function (link) {
             link.addEventListener('click', function () {
-
-                sidebar.classList.remove('open');
-                overlay.classList.remove('show');
-
-                menuButton.innerHTML = '☰';
-                menuButton.setAttribute('aria-expanded', 'false');
-
+                setSidebar(false);
             });
-
         });
 
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 700) setSidebar(false);
+        });
     }
 
-    // =================================
-    // METODE PENARIKAN
-    // =================================
-
-    const metodeSelect = document.getElementById('metode_penarikan');
+    /* ===== METODE PENARIKAN ===== */
+    const metodeSelect      = document.getElementById('metode_penarikan');
     const informasiRekening = document.getElementById('informasi_rekening');
-
-    const nomorRekening = document.getElementById('nomor_rekening');
-    const namaPemilik = document.getElementById('nama_pemilik_rekening');
+    const nomorRekening     = document.getElementById('nomor_rekening');
+    const namaPemilik       = document.getElementById('nama_pemilik_rekening');
 
     if (metodeSelect && informasiRekening) {
 
         function tampilkanRekening() {
-
             const gunakanTransfer = metodeSelect.value === 'transfer';
 
             informasiRekening.style.display = gunakanTransfer ? 'grid' : 'none';
 
             nomorRekening.required = gunakanTransfer;
-            namaPemilik.required = gunakanTransfer;
-
+            namaPemilik.required   = gunakanTransfer;
         }
 
         metodeSelect.addEventListener('change', tampilkanRekening);
-
         tampilkanRekening();
-
     }
-
 });
 </script>
 
