@@ -34,10 +34,10 @@ mysqli_stmt_close($stmt_notifikasi);
 
 $stmt = mysqli_prepare(
     $conn,
-    "SELECT id, nama_lengkap, username, email, no_hp, alamat, role, status
-     FROM users
-     WHERE id = ? AND role = 'petugas'
-     LIMIT 1"
+    "SELECT id, nama_lengkap, username, email, no_hp, alamat, role, status, foto_profil
+    FROM users
+    WHERE id = ? AND role = 'petugas'
+    LIMIT 1"
 );
 
 if (!$stmt) {
@@ -65,6 +65,13 @@ $email        = $petugas['email'] ?? '-';
 $no_hp        = $petugas['no_hp'] ?? '-';
 $alamat       = $petugas['alamat'] ?? '-';
 $status       = $petugas['status'] ?? '-';
+$foto_profil = $petugas['foto_profil'] ?? '';
+
+$url_foto_profil = '';
+
+if (!empty($foto_profil)) {
+    $url_foto_profil = '../uploads/profil/' . rawurlencode(basename($foto_profil));
+}
 
 $status_label = ucfirst(strtolower($status));
 $status_class = ($status === 'aktif') ? 'status-aktif' : 'status-nonaktif';
@@ -82,6 +89,29 @@ $status_class = ($status === 'aktif') ? 'status-aktif' : 'status-nonaktif';
 
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/petugas.css">
+
+    <!-- PERBAIKAN FOTO PROFIL: foto selalu memenuhi lingkaran, tidak peduli rasio gambar -->
+    <style>
+        .pf-avatar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            padding: 0;
+            overflow: hidden;
+            border-radius: 50%;
+        }
+
+        .pf-avatar img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center;
+        }
+    </style>
 </head>
 
 <body>
@@ -202,7 +232,14 @@ $status_class = ($status === 'aktif') ? 'status-aktif' : 'status-nonaktif';
             <div class="pf-top">
 
                 <div class="pf-avatar">
-                    <?= e(strtoupper(mb_substr($nama_lengkap, 0, 1, 'UTF-8'))); ?>
+                    <?php if (!empty($url_foto_profil)): ?>
+                        <img
+                            src="<?= e($url_foto_profil); ?>"
+                            alt="Foto Profil Petugas"
+                        >
+                    <?php else: ?>
+                        <?= e(strtoupper(mb_substr($nama_lengkap, 0, 1, 'UTF-8'))); ?>
+                    <?php endif; ?>
                 </div>
 
                 <div class="pf-top-info">
