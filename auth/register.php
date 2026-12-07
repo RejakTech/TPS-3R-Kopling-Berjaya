@@ -5,7 +5,7 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-include '../config/koneksi.php';
+include_once '../config/koneksi.php';
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -275,44 +275,44 @@ if (isset($_POST['register'])) {
         >
 
             <div class="form-group">
-                <label>Nama Lengkap</label>
-                <input type="text" name="nama_lengkap"
+                <label for="nama_lengkap">Nama Lengkap</label>
+                <input type="text" id="nama_lengkap" name="nama_lengkap"
                     placeholder="Masukkan nama lengkap" required>
             </div>
 
             <div class="form-group">
-                <label>Username</label>
-                <input type="text" name="username"
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
                     placeholder="Buat username" required>
             </div>
 
             <div class="form-group">
-                <label>Email</label>
-                <input type="email" name="email"
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email"
                     placeholder="Masukkan email">
             </div>
 
             <div class="form-group">
-                <label>Nomor HP</label>
-                <input type="text" name="no_hp"
+                <label for="no_hp">Nomor HP</label>
+                <input type="text" id="no_hp" name="no_hp"
                     placeholder="Masukkan nomor HP">
             </div>
 
             <div class="form-group">
-                <label>Alamat</label>
-                <input type="text" name="alamat"
+                <label for="alamat">Alamat</label>
+                <input type="text" id="alamat" name="alamat"
                     placeholder="Masukkan alamat">
             </div>
 
             <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password"
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
                     placeholder="Buat password" required>
             </div>
 
             <div class="form-group">
-                <label>Konfirmasi Password</label>
-                <input type="password" name="konfirmasi_password"
+                <label for="konfirmasi_password">Konfirmasi Password</label>
+                <input type="password" id="konfirmasi_password" name="konfirmasi_password"
                     placeholder="Ulangi password" required>
             </div>
 

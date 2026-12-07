@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-include '../config/koneksi.php';
+include_once '../config/koneksi.php';
 require_once '../config/log_aktivitas.php';
 $error = "";
 
@@ -148,17 +148,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
         <form action="" method="POST">
 
             <div class="form-group">
-                <label>Username</label>
+                <label for="username">Username</label>
                 <input
                     type="text"
                     name="username"
+                    id="username"
                     placeholder="Masukkan username"
                     required
                 >
             </div>
 
             <div class="form-group">
-    <label>Password</label>
+    <label for="password">Password</label>
 
     <div class="password-wrapper">
 
