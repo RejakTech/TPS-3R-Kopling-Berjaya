@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -957,7 +956,7 @@ button:disabled {
 
 </div>
 
-        
+
 <?php if (isset($_GET['status'])) : ?>
 
     <?php if ($_GET['status'] == 'disetujui') : ?>
@@ -1313,6 +1312,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<!-- SCRIPT SUBMIT (SUDAH DIPERBAIKI) -->
 <script>
 document.addEventListener('DOMContentLoaded', function () {
 
@@ -1336,19 +1336,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
             form.dataset.submitted = 'true';
 
-            // Nonaktifkan seluruh tombol
-            const buttons = form.querySelectorAll('button[type="submit"]');
+            // Simpan nilai aksi di input hidden,
+            // karena tombol yang disabled tidak ikut terkirim ke server
+            const hiddenAksi = document.createElement('input');
+            hiddenAksi.type = 'hidden';
+            hiddenAksi.name = 'aksi';
+            hiddenAksi.value = submitButton.value;
+            form.appendChild(hiddenAksi);
 
-            buttons.forEach(function (button) {
+            // Nonaktifkan seluruh tombol
+            form.querySelectorAll('button[type="submit"]').forEach(function (button) {
                 button.disabled = true;
             });
 
-            // Ubah tombol yang diklik
-            if (submitButton.value === 'disetujui') {
-                submitButton.textContent = 'Memproses...';
-            } else if (submitButton.value === 'ditolak') {
-                submitButton.textContent = 'Memproses...';
-            }
+            submitButton.textContent = 'Memproses...';
 
         });
 
