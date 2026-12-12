@@ -39,9 +39,9 @@ if (isset($_POST['register'])) {
         /*
          * Validasi input
          */
-        if ($nama === "" || $username === "" || $password === "") {
+        if ($nama === "" || $username === "" || $email === "" || $password === "") {
 
-            $error = "Nama lengkap, username, dan password wajib diisi!";
+            $error = "Nama lengkap, username, email, dan password wajib diisi!";
 
         } elseif ($password !== $konfirmasi) {
 
@@ -236,6 +236,16 @@ if (isset($_POST['register'])) {
 
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/register-neon.css">
+
+    <style>
+        .password-wrapper { position: relative; }
+        .password-wrapper input { width: 100%; box-sizing: border-box; padding-right: 48px; }
+        .password-wrapper .toggle-password {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            width: auto; margin: 0; padding: 4px; display: flex;
+            background: none; border: 0; box-shadow: none; color: #00f0d0; cursor: pointer;
+        }
+    </style>
 </head>
 
 <body class="register-page">
@@ -289,7 +299,7 @@ if (isset($_POST['register'])) {
             <div class="form-group">
                 <label>Email</label>
                 <input type="email" name="email"
-                    placeholder="Masukkan email">
+                    placeholder="Masukkan email" required>
             </div>
 
             <div class="form-group">
@@ -306,14 +316,20 @@ if (isset($_POST['register'])) {
 
             <div class="form-group">
                 <label>Password</label>
-                <input type="password" name="password"
-                    placeholder="Buat password" required>
+                <div class="password-wrapper">
+                    <input type="password" name="password"
+                        placeholder="Buat password" required>
+                    <button type="button" class="toggle-password" aria-label="Tampilkan password"></button>
+                </div>
             </div>
 
             <div class="form-group">
                 <label>Konfirmasi Password</label>
-                <input type="password" name="konfirmasi_password"
-                    placeholder="Ulangi password" required>
+                <div class="password-wrapper">
+                    <input type="password" name="konfirmasi_password"
+                        placeholder="Ulangi password" required>
+                    <button type="button" class="toggle-password" aria-label="Tampilkan password"></button>
+                </div>
             </div>
 
             <button type="submit" name="register"
@@ -332,7 +348,26 @@ if (isset($_POST['register'])) {
 
 </div>
 
+<script>
+document.querySelectorAll('.toggle-password').forEach(function (tombol) {
+    const mata = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
 
+    function gambar(coret) {
+        tombol.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">'
+            + mata + (coret ? '<path d="M3 3l18 18"/>' : '') + '</svg>';
+    }
+
+    gambar(false);
+
+    tombol.addEventListener('click', function () {
+        const input = tombol.previousElementSibling;
+        const tampil = input.type === 'password';
+        input.type = tampil ? 'text' : 'password';
+        tombol.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
+        gambar(tampil);
+    });
+});
+</script>
 
 </body>
 

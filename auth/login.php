@@ -119,6 +119,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
 
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/login-neon.css">
+    <style>
+    html { scrollbar-width: none; }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar { display: none; }
+    body { scrollbar-width: none; }
+</style>
 </head>
 
 <body>
@@ -195,6 +201,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
 </button>
 
     </div>
+    <p style="text-align:right;margin:10px 0 0">
+    <a href="lupa_password.php" style="color:#00f0d0;text-decoration:none;font-size:13px">Lupa password?</a>
+</p>
 </div>
 
             <button type="submit" name="login" class="btn-login-submit">
