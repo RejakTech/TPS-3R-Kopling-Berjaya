@@ -291,5 +291,5 @@ document.querySelectorAll('.toggle-password').forEach(function (tombol) {
 </script>
 
 <?php
-tampil_bawah();
+tampil_bawah(!$sukses);
 ?>

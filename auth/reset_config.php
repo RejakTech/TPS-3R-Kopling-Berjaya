@@ -227,7 +227,9 @@ function tampil_atas($judul, $sub) { ?>
 <p class="login-description"><?= e($sub) ?></p>
 <?php }
 
-function tampil_bawah() { ?>
+function tampil_bawah($tampilkanLogin = true) { ?>
+<?php if ($tampilkanLogin) { ?>
 <p class="register-link"><a href="login.php">Kembali ke Login</a></p>
+<?php } ?>
 </div></div></body></html>
 <?php }
